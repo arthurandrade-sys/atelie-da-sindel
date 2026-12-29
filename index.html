@@ -47,7 +47,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;text-align:cen
 .pan>header{display:flex;gap:3px;padding:6px;border-bottom:1px solid var(--line)}.pan>header button{flex:1 1 auto;min-height:36px}.pan>header .x{flex:0 0 36px;padding:0}
 .pan>div{padding:10px;overflow-y:auto;overscroll-behavior:contain}
 .pan h2{font:400 17px/1.2 var(--disp);margin:16px 0 6px}.pan h2:first-child{margin-top:0}
-.cats{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.cats button{min-height:32px;padding:0 9px;background:var(--soft);font-size:13px}.cats button[aria-pressed=true]{background:var(--hot)}
+.tipx{margin:0 0 8px;color:var(--dim)}.cats{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.cats button{min-height:32px;padding:0 9px;background:var(--soft);font-size:13px}.cats button[aria-pressed=true]{background:var(--hot)}
 .br{display:flex;border-radius:9px;margin-bottom:2px}.br:hover{background:var(--soft)}.br button:hover{background:none}
 .br>button:first-child{flex:1;display:grid;grid-template-columns:108px minmax(0,1fr);text-align:left;padding:2px 4px;gap:8px;justify-items:start;min-height:44px}
 .br canvas{width:108px;height:40px}.br>button+button{width:38px;padding:0;color:var(--dim)}.br .on{color:var(--hot)}.on svg{fill:currentColor}
@@ -218,7 +218,7 @@ tijolo:['Tijolo',(c,C)=>{c.fillRect(-.96,-.45,1.92,.9);c.fillStyle=shade(C,.2);c
 confete:['Confete',(c,C)=>{for(let i=0;i<9;i++){const[x,y]=inDisk(.8);c.save();c.translate(x,y);c.rotate(R()*6);c.fillStyle=vary(C,R(),0);c.fillRect(-.13,-.06,.26,.12);c.restore()}}]
 };
 const tipC=new Map();
-function tip(n,C,h,sz,vi=0){let r=16;while(r<sz&&r<512)r*=2;const k=n+C+(n=='redonda'?h:'')+r+'v'+vi;let t=tipC.get(k);
+function tip(n,C,h,sz,vi=0){let r=16;while(r<sz&&r<512)r*=2;const k=n+C+(n=='redonda'?h:'')+r+'v'+vi+(n=='duas'?two():'');let t=tipC.get(k);
   if(!t){if(tipC.size>260)tipC.clear();t=mk(r,r);const c=t.getContext('2d');c.scale(r/2,r/2);c.translate(1,1);c.fillStyle=C;const o=R;R=rngOf(77+vi*31);T[n][1](c,C,h/100);R=o;tipC.set(k,t)}return t}
 
 /* ================= artes enviadas ================= */
@@ -245,11 +245,13 @@ function grain(n){if(grC[n])return grC[n];const s=256,c=mk(s,s),x=c.getContext('
   x.putImageData(im,0,0);return grC[n]=c}
 
 /* ================= parâmetros e pincéis ================= */
-const DEF={size:20,op:100,flow:100,space:8,stab:20,min:0,tin:0,tout:0,pr:60,po:0,sp:0,tip:'redonda',hard:100,round:100,angle:0,follow:0,scat:0,sj:0,aj:0,fj:0,count:1,cj:0,lj:0,grain:0,gtype:'papel',gs:100,edge:0,blend:'source-over',pap:0,pm:'seco',rel:0};
+const DEF={size:20,op:100,flow:100,space:8,stab:20,min:0,tin:0,tout:0,pr:60,po:0,sp:0,tip:'redonda',hard:100,round:100,angle:0,follow:0,scat:0,sj:0,aj:0,fj:0,count:1,cj:0,lj:0,grain:0,gtype:'papel',gs:100,edge:0,blend:'source-over',pap:0,pm:'seco',rel:0,vf:0,dry:0,dirw:0,grad:0};
+const two=()=>col2=='#ffffff'&&two.p?'#e8a92a':col2;
 const PM=[['Traço',[['size','Tamanho',1,600],['op','Opacidade',1,100],['flow','Fluxo',1,100],['space','Espaçamento',1,300],['stab','Estabilizador',0,100]]],
-['Espessura',[['tin','Afinar no início',0,100],['tout','Afinar no fim',0,100],['min','Espessura mínima',0,100],['sp','Afinar com a velocidade',0,100],['pr','Pressão no tamanho',0,100],['po','Pressão na opacidade',0,100]]],
+['Espessura',[['tin','Afinar no início',0,100],['tout','Afinar no fim',0,100],['min','Espessura mínima',0,100],['sp','Afinar com a velocidade',0,100],['dirw','Engrossar ao descer',0,100],['pr','Pressão no tamanho',0,100],['po','Pressão na opacidade',0,100]]],
 ['Ponta',[['hard','Dureza',0,100],['round','Achatamento',5,100],['angle','Ângulo',0,360]]],
 ['Dispersão',[['scat','Espalhar',0,300],['count','Quantidade',1,12],['sj','Variar tamanho',0,100],['aj','Variar ângulo',0,100],['fj','Variar fluxo',0,100]]],
+['Tinta',[['dry','Secar ao longo do traço',0,100],['vf','Clarear com a velocidade',0,100],['grad','Passar para a 2ª cor',0,100]]],
 ['Variação de cor',[['cj','Matiz',0,100],['lj','Luminosidade',0,100]]],
 ['Textura',[['grain','Intensidade',0,100],['gs','Escala',20,400],['edge','Borda molhada',0,100]]],
 ['Reação ao papel',[['pap','Quanto o papel aparece',0,100],['rel','Relevo e sombra',0,100]]]];
@@ -290,9 +292,71 @@ const LIB=[
 ['Efeitos',Object.entries(FX).map(([n,f])=>[n,{size:f[0],fx:n,stab:30}])],
 ['Carimbos',[['Estrelas','estrela',{sj:60,scat:60,space:90}],['Brilhos','brilho',{sj:80,scat:90,space:60,aj:0}],['Corações','coracao',{aj:12,sj:40,scat:20}],['Margaridas','margarida',{sj:45,scat:12,lj:0,space:105,size:110}],['Margarida em aquarela','mlado',{size:260,lj:0,aj:8,sj:30,space:95}],['Margaridas com caule','mramo',{size:320,lj:0,aj:3,sj:35,space:42,scat:8}],['Fita de margaridas','mfita',{size:340,lj:0,aj:0,follow:1,space:97}],['Flores','flor',{sj:40,scat:15}],['Rosas','rosa',{sj:30}],['Folhas','folha',{aj:18,follow:1,space:70,scat:30,lj:30}],['Grama','grama',{aj:4,space:28,sj:45}],['Pinheiros','pinheiro',{aj:0,space:60,sj:50}],['Bolhas','bolha',{sj:80,scat:90,space:60}],['Flocos de neve','floco',{sj:70,scat:70}],['Patinhas','pata',{aj:4,follow:1,angle:90,space:130,scat:0}],['Borboletas','borboleta',{aj:10,sj:40,scat:40,space:130,cj:15}],['Notas musicais','nota',{aj:6,sj:30,scat:40}],['Gotas','gota',{aj:0,sj:60,scat:80}],['Luas','lua',{sj:40}],['Confete','confete',{space:45,scat:50}],['Corrente','elo',{follow:1,aj:0,space:72,lj:10}],['Escamas','escama',{follow:1,aj:0,space:55}],['Tijolos','tijolo',{aj:0,follow:1,space:104}]].map(([n,t,o])=>[n,{size:80,tip:t,space:100,aj:100,lj:18,pr:0,stab:15,...o}])],
 ['Texturas',[['Hachura',{size:70,tip:'hachura',angle:315,space:45,pr:0}],['Retícula de quadrinhos',{size:90,tip:'reticula',space:84,pr:0}],['Pele e poros',{size:100,tip:'pontos',space:40,aj:100,flow:50}],['Folhagem',{size:110,tip:'folha',space:20,count:3,scat:90,aj:100,sj:60,lj:55}],['Bokeh',{size:140,tip:'redonda',hard:92,space:90,scat:130,sj:80,flow:35,fj:70,cj:10,blend:'lighter',pr:0}],['Triângulos',{size:80,tip:'tri',space:55,aj:100,sj:60,lj:50,cj:12,flow:80}],['Anéis',{size:80,tip:'anel',space:60,sj:70,scat:60}],['Pedra',{size:140,tip:'esponja',space:28,aj:100,grain:60,gtype:'pedra',flow:60,lj:25}],['Tecido',{size:120,tip:'quadrada',space:10,flow:50,grain:85,gtype:'tela',gs:140}],['Multicolorido',{size:60,tip:'cerdas',space:6,cj:100,flow:80}]]]];
+/* ================= segunda leva: 23 pincéis e 13 canetas ================= */
+const stk=(f,k=30)=>f(k,0);
+Object.assign(T,{
+lingua:['Língua de gato',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.72,1,Math.pow(Math.abs(x)**2.6+Math.abs(y)**2.6,.385)))*(.62+sst(.2,.75,stk(f,26))*.45))],
+trincha:['Trincha',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.6,.7,Math.abs(y)*1.0))*(1-sst(.9,.99,Math.abs(x)+(stk(f,40)-.5)*.12))*sst(.3,.55,stk(f,34)*.7+stk(g,120)*.35))],
+lamina:['Lâmina',c=>{c.beginPath();c.moveTo(-1,.1);c.quadraticCurveTo(-.2,-1,1,-.12);c.quadraticCurveTo(.1,.95,-1,.1);c.fill()}],
+pente:['Pente',c=>{for(let i=0;i<8;i++){c.globalAlpha=.75+R()*.25;c.beginPath();c.ellipse(-.87+i*.249,0,.035+R()*.03,.7,0,0,TAU);c.fill()}}],
+tufo:['Tufos',c=>{for(let i=0;i<34;i++){const x=rnd(-.8,.8),y=rnd(-.1,.75),k=rnd(.25,.6);c.globalAlpha=rnd(.35,1);c.lineWidth=rnd(.02,.055);c.strokeStyle=c.fillStyle;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+.05,y-k*.5,x+rnd(-.05,.2),y-k);c.stroke()}}],
+aberto:['Cerdas abertas',c=>{for(let i=0;i<9;i++){const x=rnd(-.88,.88);for(let j=0;j<7;j++){c.globalAlpha=rnd(.3,1);dot(c,cl(x+rnd(-.09,.09),-.95,.95),rnd(-.55,.55),rnd(.014,.05))}}}],
+batida:['Batida',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.82,.97,d+(g(50)-.5)*.16))*sst(.44,.6,f(26)*.8+g(140)*.24))],
+rolo:['Rolo de espuma',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>Math.abs(x)>.93||Math.abs(y)>.36?0:1-.92*sst(.67,.76,f(30)))],
+digital:['Digital',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>{const r=Math.hypot(x*1.0,(y-.25)*.8)+(g(40)-.5)*.16;return(1-sst(.7,.96,Math.hypot(x*1.15,y)))*(.3+.7*sst(.25,.62,.5+.5*Math.sin(r*46)))})],
+duas:['Duas cores',(c,C)=>{const a=rgb(C),b=rgb(two());noiseTip(c,C,()=>0);const n=c.canvas.width,m=mk(n,n),x=m.getContext('2d'),im=x.createImageData(n,n),o=R()*400;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,v=(j+.5)/n*2-1,z=smp(nFi,u*26+o,7),k=sst(-.34,.34,u+(z-.5)*.55),e=(1-sst(.8,1,Math.pow(Math.abs(u)**3+Math.abs(v)**3,.333))),q=(j*n+i)*4;for(let t=0;t<3;t++)im.data[q+t]=a[t]+(b[t]-a[t])*k;im.data[q+3]=255*e*(.72+z*.4)}x.putImageData(im,0,0);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(m,0,0);c.restore()}]});
+Object.assign(VAR,{rolo:4,batida:4,tufo:4,digital:1});
+const NFX={
+'Fios de cabelo':[46,1,(c,p,S,C)=>{const q=rngOf(8),n=p.length,L=Math.max(1,p.at(-1).l||n);for(let i=0;i<20;i++){const o=(q()-.5)*S,ph=q()*6,w=.7+q()*S*.03,a=.45+q()*.55,sh=shade(C,q()*.75-.4);c.globalAlpha=a;c.strokeStyle=sh;c.lineWidth=w;const P=wave(p,0).map((z,k)=>{const t=(p[k].l??k)/L,m=Math.sin(Math.min(1,t*1.15+.12)*PI)**.7,g=p[Math.min(n-1,k+3)],h=p[Math.max(0,k-3)],d=Math.hypot(g.x-h.x,g.y-h.y)||1,r=o*m+Math.sin(t*5+ph)*S*.06*m;return{x:z.x-(g.y-h.y)/d*r,y:z.y+(g.x-h.x)/d*r}});path(c,P);c.stroke()}c.globalAlpha=1}],
+'Escorrido':[34,0,(c,a,b,s,S,C)=>{line(c,a.x,a.y,b.x,b.y,S*.62,C);every(a,b,s,S*.75,(x,y)=>{if(R()<.5)return;const w=S*rnd(.09,.2),l=S*rnd(.5,2.1),X=x+rnd(-.2,.2)*S;c.fillStyle=C;c.beginPath();c.moveTo(X-w*1.9,y+S*.2);c.quadraticCurveTo(X-w*.6,y+S*.32,X-w*.55,y+S*.3+l*.5);c.lineTo(X-w*.5,y+l);c.arc(X,y+l,w*.78,PI*.9,PI*.1,true);c.lineTo(X+w*.55,y+S*.3+l*.5);c.quadraticCurveTo(X+w*.6,y+S*.32,X+w*1.9,y+S*.2);c.fill();c.fillStyle=shade(C,.55);c.globalAlpha=.5;c.beginPath();c.ellipse(X-w*.28,y+l-w*.1,w*.16,w*.32,.3,0,TAU);c.fill();c.globalAlpha=1})}],
+'Tira-linhas':[13,0,(c,a,b,s,S,C)=>{s.l=(s.l??0)+Math.hypot(b.x-a.x,b.y-a.y);s.f??=R()*9;const k=s.l/S,w=S*(.72+.2*Math.sin(k*.9+s.f)+.13*Math.sin(k*2.7+s.f*2));line(c,a.x,a.y,b.x,b.y,Math.max(1,w),C);every(a,b,s,S*1.6,(x,y)=>{if(R()<.5)for(let i=0;i<5;i++){const g=R()*TAU,d=S*rnd(.7,2.3);dot(c,x+Math.cos(g)*d,y+Math.sin(g)*d,S*rnd(.03,.15),C)}})}],
+'Bico duplo':[26,1,(c,p,S,C)=>{c.strokeStyle=C;path(c,wave(p,-S*.3));c.lineWidth=S*.3;c.stroke();path(c,wave(p,S*.36));c.lineWidth=Math.max(1,S*.09);c.stroke()}],
+'Caneta falhando':[8,0,(c,a,b,s,S,C)=>{s.l=(s.l??0)+Math.hypot(b.x-a.x,b.y-a.y);s.f??=R()*50;const k=s.l/S,n=Math.sin(k*.31+s.f)+Math.sin(k*.83+s.f*2)*.7+Math.sin(k*2.9+s.f)*.35,g=Math.atan2(b.y-a.y,b.x-a.x)+PI/2;if(n>-.25)return line(c,a.x,a.y,b.x,b.y,S,C);for(const o of[-.38,.36]){if(n<-1.1&&o>0)continue;c.globalAlpha=.75;line(c,a.x+Math.cos(g)*o*S,a.y+Math.sin(g)*o*S,b.x+Math.cos(g)*o*S,b.y+Math.sin(g)*o*S,S*.2,C)}c.globalAlpha=1}],
+'Glitter':[22,0,(c,a,b,s,S,C)=>{line(c,a.x,a.y,b.x,b.y,S,shade(C,-.12));const Q=s.Q??=[];s.l=(s.l??0)+Math.hypot(b.x-a.x,b.y-a.y);Q.push([b.x,b.y,s.l]);while(Q.length&&Q[0][2]<s.l-S*.62){const[x,y,l]=Q.shift(),n=Math.ceil((l-(s.pl??l))*5/S*3+R()*1.2);s.pl=l;for(let i=0;i<n;i++){const[u,v]=inDisk(S*.44),k=R();c.globalAlpha=rnd(.55,1);dot(c,x+u,y+v,rnd(.35,1)*S*.05+.4,k<.45?shade(C,rnd(.35,.8)):k<.72?'#ffffff':k<.86?vary(C,rnd(-.12,.12),.4):shade(C,-.4))}if(R()<.09){const[u,v]=inDisk(S*.38);c.globalAlpha=1;at_(c,x+u,y+v,S*rnd(.15,.28))}}c.globalAlpha=1}],
+'Metálica':[20,1,(c,p,S,C)=>{const B_=[-.5,-.22,.12,.5,.88,.55,.1,-.2,-.42,-.12,.25,-.3];B_.forEach((k,i)=>{c.strokeStyle=shade(C,k);path(c,wave(p,((i+.5)/B_.length-.5)*S));c.lineWidth=S/B_.length+.9;c.stroke()})}]};
+function at_(c,x,y,r){c.save();c.translate(x,y);c.scale(r,r);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-1);for(const[u,v]of[[1,0],[0,1],[-1,0],[0,-1]])c.quadraticCurveTo(0,0,u,v);c.fill();c.restore()}
+Object.assign(FX,NFX);const cato=g=>LIB.find(l=>l[0]==g)[1];
+cato('Pincéis').push(
+['Língua de gato',{size:64,tip:'lingua',round:42,follow:1,angle:90,space:2,flow:78,tin:10,tout:12,min:55,lj:6}],
+['Chanfrado',{size:66,tip:'lingua',round:13,angle:315,space:1,flow:88,pr:20}],
+['Filete',{size:6,tin:4,tout:6,min:70,pr:20,stab:70}],
+['Rigger',{size:16,tin:6,tout:95,min:0,pr:100,sp:55,stab:60}],
+['Adaga',{size:70,tip:'lamina',round:34,angle:300,space:1.5,flow:92,tin:16,tout:34,min:8}],
+['Trincha',{size:120,tip:'trincha',round:20,follow:1,angle:90,space:1.5,flow:72,dry:22}],
+['Broxa',{size:230,tip:'trincha',round:30,follow:1,angle:90,space:1.5,flow:46,grain:34,lj:9,dry:14}],
+['Hake',{size:170,tip:'lingua',round:18,follow:1,angle:90,space:1.2,flow:11,op:85}],
+['Mop',{size:150,tip:'aguada',space:5,flow:17,op:78,edge:28,aj:40,sj:10,blend:'multiply'}],
+['Bambu sumi-ê',{size:74,tip:'cerdas',space:1.5,flow:85,tin:14,tout:46,min:4,sp:72,pr:100,dry:44,stab:30}],
+['Pituá',{size:90,tip:'batida',space:52,flow:75,aj:100,sj:28,scat:22,lj:10}],
+['Estêncil',{size:84,tip:'batida',space:13,flow:38,aj:100,edge:26}],
+['Pata de veado',{size:74,tip:'tufo',space:17,flow:85,aj:5,sj:42,scat:34,lj:28}],
+['Pente',{size:80,tip:'pente',round:12,follow:1,angle:90,space:1.2,flow:85,tout:18,min:60}],
+['Fios de cabelo',{size:46,fx:'Fios de cabelo',stab:40}],
+['Pincel gasto',{size:86,tip:'aberto',round:22,follow:1,angle:90,space:1.5,flow:72,fj:35,dry:30}],
+['Duas cores',{size:72,tip:'duas',round:24,follow:1,angle:90,space:1.5,flow:92,tin:4}],
+['Esfumador',{size:140,hard:0,flow:10,space:4,grain:12,gtype:'ruido',pr:20,po:60}],
+['Veladura',{size:110,tip:'lingua',round:46,follow:1,angle:90,space:2,op:30,blend:'multiply'}],
+['Têmpera',{size:40,tip:'lamina',round:26,follow:1,space:42,flow:90,aj:5,scat:62,sj:30,lj:18,count:2}],
+['Escorrido',{size:34,fx:'Escorrido',stab:30}],
+['Rolo de espuma',{size:130,tip:'rolo',round:36,follow:1,angle:90,space:2,flow:20,dry:12}],
+['Pintura a dedo',{size:70,tip:'digital',follow:1,angle:90,space:7,flow:36,lj:8,edge:16,tout:10,min:70}]);
+cato('Canetas').push(
+['Tinteiro',{size:11,hard:92,flow:48,space:7,vf:66,sp:42,min:30,tin:4,tout:8,edge:22,stab:35}],
+['Bico Maru',{size:9,tin:26,tout:60,min:0,sp:62,pr:100,stab:48}],
+['Bico Colher',{size:10,tin:3,tout:5,min:62,pr:35,stab:50}],
+['Copperplate',{size:22,dirw:96,tin:8,tout:10,min:12,pr:50,stab:62}],
+['Cálamo de bambu',{size:20,tip:'trincha',round:34,angle:40,space:2,flow:92,dry:56,grain:12,fj:20}],
+['Caneta de vidro',{size:9,hard:90,flow:92,space:6,dry:36,edge:18,sp:20,stab:35}],
+['Tira-linhas',{size:13,fx:'Tira-linhas',stab:25}],
+['Bico duplo',{size:26,fx:'Bico duplo',stab:45}],
+['Degradê',{size:20,hard:96,space:5,grad:55,pr:20,stab:40}],
+['Rollerball',{size:8,hard:78,flow:88,space:6,pr:10,fj:12,stab:28}],
+['Caneta falhando',{size:8,fx:'Caneta falhando',stab:20}],
+['Glitter',{size:22,fx:'Glitter',stab:30}],
+['Metálica',{size:20,fx:'Metálica',stab:42}]);
 // como cada família reage ao papel
 const REA={'Lápis':[78,'seco'],Canetas:[10,'seco'],'Giz e carvão':[95,'seco'],'Pincéis':[25,'seco'],Marcadores:[24,'molhado'],Aquarela:[72,'molhado'],'Aerógrafo':[22,'seco'],Efeitos:[8,'seco'],Carimbos:[14,'seco'],Texturas:[40,'seco']};
-const EXC={'Esferográfica':[40,'seco'],'Caneta pena':[16,'seco'],Nanquim:[26,'molhado'],'Pincel de tinta':[17,'seco'],'Caneta técnica':[4,'seco'],'Lapiseira':[60,'seco'],'Rascunho duplo':[45,'seco'],'Lápis aquarelável':[62,'molhado'],'Cerda seca':[75,'seco'],Leque:[55,'seco'],'Óleo cheio':[26,'seco'],'Óleo com relevo':[34,'seco'],Guache:[30,'molhado'],'Acrílico':[20,'seco'],'Marcador seco':[50,'seco'],'Nanquim aguado':[58,'molhado'],'Carvão esfumado':[62,'seco'],Esponja:[60,'seco'],'Pastel oleoso':[70,'seco']};
+const EXC={Broxa:[70,'seco'],Trincha:[48,'seco'],Hake:[44,'molhado'],Mop:[66,'molhado'],'Bambu sumi-ê':[56,'seco'],'Pituá':[45,'seco'],'Pincel gasto':[62,'seco'],Esfumador:[55,'seco'],Veladura:[40,'molhado'],'Rolo de espuma':[58,'seco'],'Pintura a dedo':[36,'seco'],'Fios de cabelo':[8,'seco'],Filete:[8,'seco'],Rigger:[10,'seco'],Escorrido:[6,'seco'],Tinteiro:[22,'molhado'],'Cálamo de bambu':[48,'seco'],'Metálica':[4,'seco'],Glitter:[6,'seco'],'Esferográfica':[40,'seco'],'Caneta pena':[16,'seco'],Nanquim:[26,'molhado'],'Pincel de tinta':[17,'seco'],'Caneta técnica':[4,'seco'],'Lapiseira':[60,'seco'],'Rascunho duplo':[45,'seco'],'Lápis aquarelável':[62,'molhado'],'Cerda seca':[75,'seco'],Leque:[55,'seco'],'Óleo cheio':[26,'seco'],'Óleo com relevo':[34,'seco'],Guache:[30,'molhado'],'Acrílico':[20,'seco'],'Marcador seco':[50,'seco'],'Nanquim aguado':[58,'molhado'],'Carvão esfumado':[62,'seco'],Esponja:[60,'seco'],'Pastel oleoso':[70,'seco']};
 const TUNE={'Lápis HB':{size:8,space:9,flow:62,grain:30,sj:12,fj:20},'Lápis 6B macio':{size:22,space:7,flow:46,grain:34,sj:10,fj:20},'Lápis 2H fino':{size:4,flow:58,grain:28,space:10},'Lápis de cor':{size:15,space:7,flow:55,grain:36,fj:15},'Grafite deitado':{space:5,flow:22,grain:45},'Lápis aquarelável':{space:6,flow:30,grain:18},'Rascunho duplo':{tip:'cerdas',aj:0,flow:55,grain:20,space:3},
 'Giz de lousa':{space:9,flow:58,grain:30},'Giz de cera':{space:6,flow:62,grain:40,gtype:'pedra'},'Giz pastel seco':{space:5,flow:32,grain:26},'Pastel oleoso':{space:4,flow:58,grain:14,tip:'giz'},'Giz deitado':{space:4,flow:24,grain:36},'Carvão em bastão':{space:5,flow:44,grain:26,follow:1},'Carvão prensado':{space:5,flow:58,grain:20},'Carvão esfumado':{space:6,flow:20,grain:18},'Giz na calçada':{space:6,flow:60,grain:62},'Conté':{space:3,flow:42,grain:34},
 'Óleo cheio':{space:1.5,follow:1,aj:0,flow:78,lj:10},'Óleo com relevo':{space:1.2,flow:90},'Acrílico':{space:2,follow:1},'Cerda seca':{space:1.5,flow:80,grain:12},Leque:{space:1.5,flow:62},Chato:{hard:100,space:1.5},Guache:{space:3,aj:35,flow:88,grain:8},'Redondo macio':{space:4,flow:34},
@@ -300,30 +364,31 @@ const TUNE={'Lápis HB':{size:8,space:9,flow:62,grain:30,sj:12,fj:20},'Lápis 6B
 'Marcador de álcool':{space:3,flow:46},Canetinha:{space:3},'Marca-texto':{space:1.5},'Caneta suave':{space:3},'Caligrafia chata':{space:1,tip:'quadrada',round:16},'Caligrafia gótica':{space:1},'Esferográfica':{space:8,flow:78},'Aerógrafo suave':{space:4,flow:6},'Aerógrafo duro':{space:4,flow:12},Sombra:{space:4,flow:5},Luz:{space:4,flow:5},'Nuvens':{space:10,flow:26},'Fumaça':{space:7,flow:14},'Bokeh':{blend:'screen'}};
 for(const[g,l]of LIB)for(const q of l){const e=EXC[q[0]]||REA[g];Object.assign(q[1],{pap:e[0],pm:e[1]},TUNE[q[0]])}
 // quanto de corpo cada tinta tem sobre o relevo
-const REL={'Lápis':52,Canetas:62,'Giz e carvão':62,'Pincéis':80,Marcadores:62,Aquarela:62,'Aerógrafo':50,Efeitos:40,Carimbos:58,Texturas:65},REX={'Óleo cheio':92,'Óleo com relevo':100,'Acrílico':86,'Espátula':100,Guache:60,'Marca-texto':48,'Caneta técnica':42,'Fina para detalhes':34,'Nanquim aguado':58,'Pastel oleoso':78,Neon:14,'Neon duplo':14,Raio:14,Luz:25,'Aquarela lavada':54};
+const REL={'Lápis':52,Canetas:62,'Giz e carvão':62,'Pincéis':80,Marcadores:62,Aquarela:62,'Aerógrafo':50,Efeitos:40,Carimbos:58,Texturas:65},REX={Escorrido:44,Trincha:88,Broxa:86,'Rolo de espuma':90,'Pintura a dedo':90,Veladura:45,Glitter:36,'Metálica':40,'Óleo cheio':92,'Óleo com relevo':100,'Acrílico':86,'Espátula':100,Guache:60,'Marca-texto':48,'Caneta técnica':42,'Fina para detalhes':34,'Nanquim aguado':58,'Pastel oleoso':78,Neon:14,'Neon duplo':14,Raio:14,Luz:25,'Aquarela lavada':54};
 for(const[g,l]of LIB)for(const q of l)q[1].rel=REX[q[0]]??REL[g];
 const saved=store.get('atelie-pinceis',{});let mine=store.get('atelie-meus',[]),favs=new Set(store.get('atelie-fav',['Lápis HB','Caneta pena','Aquarela básica']));
 const BR=LIB.flatMap(([g,l])=>l.map(([n,o])=>({n,g,d:{...DEF,...o},p:{...DEF,...o,...saved[n]}}))).concat(mine.map(m=>({n:m.n,g:'Meus',d:m.d,p:{...DEF,...m.d,...saved[m.n]}})));
-const findB=n=>BR.find(b=>b.n==n);
+const findB=n=>BR.find(b=>b.n==n)||SB.find(b=>b.n==n);
 let saveT;const keepB=b=>{const d={};for(const k in b.p)if(b.p[k]!==b.d[k])d[k]=b.p[k];saved[b.n]=d;clearTimeout(saveT);saveT=setTimeout(()=>store.set('atelie-pinceis',saved),300)};
 
 /* ================= motor de traço ================= */
 class Stroke{
   constructor(P,C,ms,c,e){Object.assign(this,{P,C,ms,c,e,S:P.size,pts:[],len:0,seed:Math.random()*1e9|0,fx:P.fx&&FX[P.fx]});
-    this.vec=!this.fx&&P.tip=='redonda'&&P.hard>=95&&P.flow>=95&&P.round>=98&&!P.scat&&!P.sj&&!P.fj&&P.count<2&&!P.cj&&!P.lj&&!P.po&&!P.edge;this.full=this.vec||this.fx?.[1];
+    this.vec=!this.fx&&P.tip=='redonda'&&P.hard>=95&&P.flow>=95&&P.round>=98&&!P.scat&&!P.sj&&!P.fj&&P.count<2&&!P.cj&&!P.lj&&!P.po&&!P.edge&&!P.vf&&!P.dry&&!P.grad;this.full=this.vec||this.fx?.[1];
     this.pad=this.S*(1+P.scat/50+(this.fx?2:0))+8;this.reset()}
-  reset(){this.r=rngOf(this.seed);this.next=0;this.i=0;this.fs=this.ms.map(()=>({}));this.fr=this.ms.map(()=>rngOf(this.seed));
-    const{cj,lj}=this.P,n=cj||lj?8:1;this.nv=Math.min(VAR[this.P.tip]||1,n>1?2:9);const q=rngOf(this.seed+1);this.cols=Array.from({length:n},()=>n>1?vary(this.C,(q()-.5)*cj/100,(q()*2-1)*lj/100):this.C)}
+  reset(){this.r=rngOf(this.seed);this.next=0;this.i=0;this.dr=null;this.fs=this.ms.map(()=>({}));this.fr=this.ms.map(()=>rngOf(this.seed));
+    const{cj,lj,grad}=this.P,n=cj||lj?8:1;this.nv=Math.min(VAR[this.P.tip]||1,n>1?2:9);const q=rngOf(this.seed+1);this.cols=Array.from({length:n},()=>n>1?vary(this.C,(q()-.5)*cj/100,(q()*2-1)*lj/100):this.C);if(grad){const a=rgb(this.C),b=rgb(two());this.gc=Array.from({length:24},(_,i)=>hex(a.map((v,k)=>v+(b[k]-v)*(i/23))))}}
   sz(q){const P=this.P,m=P.min/100;let k=1;if(P.tin)k=q.l/(P.tin*.2*this.S);if(this.tot!=null&&P.tout)k=Math.min(k,(this.tot-q.l)/(P.tout*.2*this.S));
-    k=m+(1-m)*Math.sin(cl(k,0,1)*PI/2);return Math.max(.4,this.S*k*(1-P.pr/100*(1-q.p))*(1-P.sp/100*.92*q.v))}
-  add(q){const a=this.pts.at(-1);this.len+=a?Math.hypot(q.x-a.x,q.y-a.y):0;q.l=this.len;this.pts.push(q);if(this.vec)this.inc(a||q,q);else if(!this.full)this.seg(a||q,q)}
+    k=m+(1-m)*Math.sin(cl(k,0,1)*PI/2);return Math.max(.4,this.S*k*(1-P.pr/100*(1-q.p))*(1-P.sp/100*.92*q.v)*(P.dirw?1-P.dirw/100*.9*(1-(q.w??0)):1))}
+  add(q){const a=this.pts.at(-1);this.len+=a?Math.hypot(q.x-a.x,q.y-a.y):0;q.l=this.len;const dn=a&&this.P.dirw?cl((q.y-a.y)/(Math.hypot(q.x-a.x,q.y-a.y)||1)*1.25,0,1):0;q.w=a?(a.w??0)+(dn-(a.w??0))*.16:dn;this.pts.push(q);if(this.vec)this.inc(a||q,q);else if(!this.full)this.seg(a||q,q)}
   inc(a,b){const c=this.c,w=this.sz(a)/2,r=this.sz(b)/2,d=Math.hypot(b.x-a.x,b.y-a.y),nx=d?-(b.y-a.y)/d:0,ny=d?(b.x-a.x)/d:0;c.fillStyle=this.C;for(const m of this.ms){c.setTransform(m);c.beginPath();if(d){c.moveTo(a.x+nx*w,a.y+ny*w);c.lineTo(b.x+nx*r,b.y+ny*r);c.lineTo(b.x-nx*r,b.y-ny*r);c.lineTo(a.x-nx*w,a.y-ny*w);c.closePath()}c.moveTo(b.x+r,b.y);c.arc(b.x,b.y,r,0,TAU,true);c.fill()}}
   seg(a,b){if(this.fx){EV={g:this.P.space/8,s:this.P.scat/100*this.S};const o=R;this.ms.forEach((m,i)=>{R=this.fr[i];this.c.setTransform(m);this.fx[2](this.c,a,b,this.fs[i],this.S,this.C)});R=o;return}
     const P=this.P,L=b.l-a.l,r=this.r;if(!L&&P.follow&&!this.tap)return;
-    while(this.next<=b.l){const t=L?(this.next-a.l)/L:0,q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,p:a.p+(b.p-a.p)*t,v:a.v+(b.v-a.v)*t,l:this.next},s=this.sz(q),dir=L?Math.atan2(b.y-a.y,b.x-a.x):0;
+    while(this.next<=b.l){const t=L?(this.next-a.l)/L:0,q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,p:a.p+(b.p-a.p)*t,v:a.v+(b.v-a.v)*t,w:(a.w??0)+((b.w??0)-(a.w??0))*t,l:this.next},s=this.sz(q),dir=P.follow?this.turn(L?Math.atan2(b.y-a.y,b.x-a.x):0,Math.max(.6,P.space/100*s)):0;
       for(let k=0;k<P.count;k++){let x=q.x,y=q.y;if(P.scat){const g=r()*TAU,d=Math.sqrt(r())*P.scat/100*this.S;x+=Math.cos(g)*d;y+=Math.sin(g)*d}
-        const z=s*(1-P.sj/100*r()),g=P.angle*PI/180+(P.follow?dir:0)+(r()-.5)*TAU*P.aj/100,al=P.flow/100*(1-P.fj/100*r())*(1-P.po/100*(1-q.p)),C=this.cols[r()*this.cols.length|0];this.stamp(x,y,z,g,al,C)}
+        const z=s*(1-P.sj/100*r()),g=P.angle*PI/180+(P.follow?dir:0)+(r()-.5)*TAU*P.aj/100,al=P.flow/100*(1-P.fj/100*r())*(1-P.po/100*(1-q.p))*(1-P.vf/100*.85*q.v)*(P.dry?Math.max(.02,1-q.l/(this.S*(3+(100-P.dry)*.32)))**(P.space<4?3.2:1):1),C=P.grad?this.gc[Math.round(23*(.5-.5*Math.cos(q.l/(this.S*(3+(100-P.grad)*.35)))))]:this.cols[r()*this.cols.length|0];this.stamp(x,y,z,g,al,C)}
       this.next+=Math.max(.6,P.space/100*s)}}
+  turn(d,step){if(this.dr==null)return this.dr=d;let k=(d-this.dr)%TAU;if(k>PI)k-=TAU;if(k<-PI)k+=TAU;return this.dr+=k*Math.min(1,step/(this.S*.4))}
   stamp(x,y,z,g,al,C){const P=this.P,t=tip(P.tip,C,P.hard,z,this.nv>1?this.r()*this.nv|0:0);for(const m of this.ms){const c=this.c;c.setTransform(m);c.translate(x,y);c.rotate(g);c.scale(z,z*P.round/100);c.globalAlpha=al;c.drawImage(t,-.5,-.5,1,1);
       if(P.edge&&this.e){const e=this.e;e.setTransform(m);e.translate(x,y);e.rotate(g);const k=Math.max(.2,z-Math.max(3,z*.13));e.scale(k,k*P.round/100);e.globalAlpha=Math.min(1,al*1.4);e.drawImage(t,-.5,-.5,1,1)}}this.c.globalAlpha=1}
   draw(){ // só para pincéis que redesenham o caminho
@@ -340,8 +405,9 @@ function finish(u,M,P,src,edge,w,h,cp,pt){u.save();u.setTransform(1,0,0,1,0,0);i
   if(P.rel&&pt){u.globalCompositeOperation='source-atop';u.globalAlpha=P.rel/100;u.drawImage(pt.m.rel,0,0)}
   u.restore()}
 let pvN=0;async function previews(l){const n=++pvN;let t=performance.now();for(const f of l){if(performance.now()-t>9){await tick();if(st)await new Promise(a=>setTimeout(a,120));if(n!=pvN)return;t=performance.now()}f()}}
-function preview(cv,P,C,w,h,max,pt){const d=2;cv.width=w*d;cv.height=h*d;const a=mk(w*d,h*d),b=mk(w*d,h*d),M=new DOMMatrix([d,0,0,d,0,0]),I0=new DOMMatrix();
-  const sz=Math.min(P.size,P.fx&&['Galáxia','Fogo','Raio','Teia','Pelos'].includes(P.fx)?h*.55:max)*d,s=new Stroke({...P,size:Math.max(sz,3)},C,[I0],a.getContext('2d'),b.getContext('2d')),n=64,m=Math.min(w*.2,max*.7+6);
+function preview(...a){two.p=1;try{preview_(...a)}finally{two.p=0}}
+function preview_(cv,P,C,w,h,max,pt){const d=2;cv.width=w*d;cv.height=h*d;const a=mk(w*d,h*d),b=mk(w*d,h*d),M=new DOMMatrix([d,0,0,d,0,0]),I0=new DOMMatrix();
+  const sz=Math.min(P.size,P.fx&&['Galáxia','Fogo','Raio','Teia','Pelos','Escorrido'].includes(P.fx)?h*.55:max)*d,s=new Stroke({...P,size:Math.max(sz,3)},C,[I0],a.getContext('2d'),b.getContext('2d')),n=64,m=Math.min(w*.2,max*.7+6);
   for(let i=0;i<=n;i++){const t=i/n;s.add({x:(m+t*(w-m*2))*d,y:(h/2-Math.sin(t*TAU)*(h*.5-Math.min(max,sz/d)/2)*.62)*d,p:.45+.55*Math.sin(t*PI),v:Math.abs(t-.5)*1.4})}
   s.end(()=>{for(const q of[a,b]){const x=q.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,q.width,q.height)}});if(s.full&&!s.tot)s.draw();
   finish(cv.getContext('2d'),I0,{...P,gs:P.gs*1.1},a,b,w*d,h*d,null,pt)}
@@ -420,6 +486,38 @@ const texK=o=>[o.ptx.k,o.paper,o.W,o.H,o.ptx.i,o.ptx.s].join(),texJ=new Map();
 function texAsync(o={ptx,paper,W,H}){if(!o.paper||o.ptx.k=='liso')return Promise.resolve(null);const k=texK(o);if(texC.has(k))return Promise.resolve(texC.get(k));if(!texJ.has(k))texJ.set(k,(async()=>{if(PA[o.ptx.k].im)await loadArt();await noiseUp();
   const t=await slice((function*(){const p=yield*paperG(o.ptx.k,o.paper,o.W,o.H,o.ptx.i,o.ptx.s,Math.max(.35,Math.min(o.W,o.H)/1500));yield*toothG(p,'seco');yield*toothG(p,'molhado');yield*reliefG(p);p.T8=p.V8=null;return p})());while(texC.size>(CELL?0:1))texC.delete(texC.keys().next().value);texC.set(k,t);texJ.delete(k);return t})().catch(e=>{texJ.delete(k);return null}));return texJ.get(k)}
 function tex(){if(!paper||ptx.k=='liso')return null;const t=texC.get(texK({ptx,paper,W,H}));if(!t&&!texJ.size)texAsync().then(()=>ask());return t||null}
+
+/* ================= esfuminhos ================= */
+const SD={size:80,op:70,hard:40,tip:'redonda',round:100,angle:0,follow:0,space:7,rate:100,aj:0,scat:0,blur:0,grain:0,mode:'arrasta'};
+const SB=[['Esfuminho de papel',{size:34,hard:62,op:72,rate:55,space:6,grain:22}],['Esfuminho grosso',{size:96,hard:48,op:66,rate:50,grain:18}],['Ponta fina',{size:14,hard:72,op:80,rate:60,space:8}],['Tortillon chanfrado',{size:60,tip:'lamina',round:46,angle:315,op:78,rate:45,space:4}],['Dedo',{size:74,hard:22,op:62,rate:34,space:5}],['Algodão',{size:150,hard:0,op:34,mode:'desfoca',blur:34,space:14}],['Lenço de papel',{size:170,tip:'nuvem',op:55,rate:42,aj:100,space:9}],['Camurça',{size:130,tip:'aguada',op:44,rate:30,aj:100,grain:34,space:8}],['Pincel seco limpo',{size:92,tip:'cerdas',op:88,rate:22,space:3}],['Pincel leque',{size:140,tip:'pente',round:14,angle:90,follow:1,op:90,rate:18,space:1.5}],['Pincel molhado',{size:100,hard:30,op:58,rate:26,blur:16,space:7}],['Espátula de mistura',{size:110,tip:'quadrada',round:16,angle:90,follow:1,op:96,rate:9,space:1.5}],['Esponja de mistura',{size:140,tip:'esponja',op:78,rate:70,aj:100,scat:18,space:24}],['Arrasto longo',{size:64,hard:70,op:94,rate:4,space:4}],['Puxar fios',{size:80,tip:'pontos',op:96,rate:3,space:1.8}],['Desfoque suave',{size:110,hard:10,op:80,mode:'desfoca',blur:22,space:14}],['Desfoque forte',{size:140,hard:25,op:85,mode:'desfoca',blur:80,space:14}],['Vidro fosco',{size:110,hard:50,op:80,mode:'espalha',space:10}],['Redemoinho',{size:170,hard:15,op:60,mode:'gira',space:6}],['Limpa-tipos',{size:60,hard:35,op:16,mode:'limpa',tip:'giz',aj:100,space:18}]].map(([n,o])=>({n,g:'Esfuminhos',s:1,d:{...SD,...o},p:{...SD,...o,...saved[n]}}));
+const SMO={arrasta:'Arrasta a tinta',desfoca:'Desfoca',espalha:'Espalha em grãos',gira:'Gira a tinta',limpa:'Clareia aos poucos'};
+const SPM=[['Efeito',[['size','Tamanho',4,600],['op','Força',1,100],['rate','Troca de tinta',1,100],['blur','Maciez da mistura',0,100],['space','Espaçamento',1,60]]],['Ponta',[['hard','Dureza',0,100],['round','Achatamento',5,100],['angle','Ângulo',0,360]]],['Variação',[['aj','Variar ângulo',0,100],['scat','Espalhar',0,100],['grain','Grão do papel',0,100]]]];
+class Smear{
+  constructor(cv,P,o={}){const S=this.S=Math.max(4,Math.round(P.size));this.cv=cv;this.x=cv.getContext('2d');this.P=P;this.o=o;this.raw=mk(S,S);this.r=this.raw.getContext('2d');this.m=mk(S,S);this.k=this.m.getContext('2d');this.rn=rngOf(Math.random()*1e9|0);this.next=0}
+  grab(x,y,t){const S=this.S,r=this.r,X=Math.round(x-S/2),Y=Math.round(y-S/2);r.setTransform(1,0,0,1,0,0);r.globalAlpha=1;
+    if(this.P.mode!='arrasta'||this.P.rate>=100){r.globalCompositeOperation='copy';r.drawImage(this.cv,-X,-Y);return}
+    // a tinta do pincel fica em número quebrado: cor e quantidade separadas, para não escurecer nem clarear sozinha
+    const S2=this.g2??=mk(S,S),z=this.gz??=S2.getContext('2d',{willReadFrequently:true});z.globalCompositeOperation='copy';z.drawImage(this.cv,-X,-Y);const B=z.getImageData(0,0,S,S).data,F=this.F??=new Float32Array(S*S*4),O=this.O??=r.createImageData(S,S),D=O.data;
+    for(let i=0;i<D.length;i+=4){const a=F[i+3],b=B[i+3],w=b<40?0:b*t,p=a*(1-t),s=p+w;if(w&&s>0)for(let c=0;c<3;c++)F[i+c]=(F[i+c]*p+B[i+c]*w)/s;const n=F[i+3]=p+b*t;D[i]=F[i];D[i+1]=F[i+1];D[i+2]=F[i+2];D[i+3]=n<18?0:n}
+    r.putImageData(O,0,0)}
+  soft(c,q){const S=this.S,n=Math.max(2,Math.round(S/(1+q*S/70))),t=this.t??=mk(1,1);if(t.width!=n){t.width=t.height=n}const y=t.getContext('2d');y.globalCompositeOperation='copy';y.imageSmoothingQuality='high';y.drawImage(this.raw,0,0,n,n);c.globalCompositeOperation='copy';c.imageSmoothingQuality='high';c.drawImage(t,0,0,S,S)}
+  mask(g,x,y){const k=this.k,S=this.S,P=this.P;k.save();k.globalCompositeOperation='destination-in';k.translate(S/2,S/2);k.rotate(g);k.scale(S,S*P.round/100);k.drawImage(tip(P.tip,'#000000',P.hard,S,(VAR[P.tip]||1)>1&&P.aj?this.rn()*VAR[P.tip]|0:0),-.5,-.5,1,1);k.restore();
+    if(P.grain){k.globalCompositeOperation='destination-out';k.globalAlpha=P.grain/100;const X=Math.round(x-S/2),Y=Math.round(y-S/2);k.save();k.translate(-X,-Y);k.fillStyle=this.gp??=k.createPattern(grain('papel'),'repeat');k.fillRect(X,Y,S,S);k.restore();k.globalAlpha=1}}
+  put(x,y,al,op){const c=this.x,S=this.S;c.save();if(this.o.sel)c.clip(this.o.sel,'evenodd');c.globalAlpha=al;c.globalCompositeOperation=op;c.drawImage(this.m,Math.round(x-S/2),Math.round(y-S/2));c.restore()}
+  full(x,y,al,g,draw){ // troca de verdade: tira o que havia e põe a mistura
+    const k=this.k,S=this.S;if(!this.o.al){k.globalCompositeOperation='copy';k.fillStyle='#000';k.fillRect(0,0,S,S);const r=this.rn,s=this.rn();this.rn=()=>s;this.mask(g,x,y);this.put(x,y,al,'destination-out');draw();this.mask(g,x,y);this.put(x,y,al,'lighter');this.rn=r}else{draw();this.mask(g,x,y);this.put(x,y,al,'source-atop')}}
+  step(x,y,dir){const P=this.P,k=this.k,S=this.S,rn=this.rn,al=P.op/100,over=this.o.al?'source-atop':'source-over',g=P.angle*PI/180+(P.follow?dir:0)+(rn()-.5)*TAU*P.aj/100;let X=x,Y=y;if(P.scat){const a=rn()*TAU,d=Math.sqrt(rn())*P.scat/100*S;X+=Math.cos(a)*d;Y+=Math.sin(a)*d}
+    if(P.mode=='desfoca'){this.grab(X,Y,1);this.full(X,Y,al*.75,g,()=>this.soft(k,P.blur/100*7+.6))}
+    else if(P.mode=='gira'){this.grab(X,Y,1);k.save();k.globalCompositeOperation='copy';k.translate(S/2,S/2);k.rotate(.05+al*.16);k.imageSmoothingQuality='high';k.drawImage(this.raw,-S/2,-S/2);k.restore();this.mask(g,X,Y);this.put(X,Y,.9,over)}
+    else if(P.mode=='espalha'){this.grab(X,Y,1);k.globalCompositeOperation='copy';k.drawImage(this.raw,0,0);k.globalCompositeOperation='source-over';const n=26,s=Math.max(2,S*.05);for(let i=0;i<n;i++){const a=rn()*(S-s),b=rn()*(S-s),d=S*.13;k.drawImage(this.raw,cl(a+(rn()-.5)*d*2,0,S-s),cl(b+(rn()-.5)*d*2,0,S-s),s,s,a,b,s,s)}this.mask(g,X,Y);this.put(X,Y,al,over)}
+    else if(P.mode=='limpa'){if(this.o.al)return;k.globalCompositeOperation='copy';k.fillStyle='#000';k.fillRect(0,0,S,S);this.mask(g,X,Y);this.put(X,Y,al,'destination-out')}
+    else{if(P.blur)this.soft(k,P.blur/100*3);else{k.globalCompositeOperation='copy';k.drawImage(this.raw,0,0)}this.mask(g,X,Y);this.put(X,Y,al,over);this.ac=(this.ac||0)+Math.max(.012,P.rate/100);if(this.ac>=.4){this.grab(x,y,Math.min(1,this.ac));this.ac=0}}}
+  start(q){this.at=q;this.grab(q.x,q.y,1);if(this.P.mode!='arrasta'){this.step(q.x,q.y,0)}}
+  move(b){const a=this.at,d=Math.hypot(b.x-a.x,b.y-a.y),g=Math.max(1,this.P.space/100*this.S),dir=Math.atan2(b.y-a.y,b.x-a.x);while(this.next<=d){const t=d?this.next/d:0;if(d)this.step(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,dir);this.next+=g}this.next-=d;this.at=b}
+}
+// amostra: três tintas lado a lado e o esfuminho passando por cima
+function smearPrev(cv,P,w,h){const d=2;cv.width=w*d;cv.height=h*d;const m=mk(w*d,h*d),x=m.getContext('2d'),C=['#c4501f','#e8a92a','#3a7267'],bw=w*d*.13;C.forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(w*d*(.13+i*.15),h*d*.16,bw,h*d*.68,h*d*.12);x.fill()});
+  const z=new Smear(m,{...P,size:cl(P.size*.62,16,h*1.02)*d*.86});z.rn=rngOf(5);const y=t=>h*d*(.5+Math.sin(t*7)*.09);z.start({x:w*d*.1,y:y(0)});for(let p=0;p<(P.mode=='arrasta'||P.mode=='espalha'?1:2);p++)for(let i=0;i<=34;i++)z.move({x:w*d*(.1+.8*(p?1-i/34:i/34)),y:y(i/34)});cv.getContext('2d').drawImage(m,0,0)}
 
 /* ================= documento ================= */
 let gid=null,W=2400,H=1500,paper='#ffffff',layers=[],act=0,past=[],future=[],nid=1,L,E,U,LX,EX,UX;
@@ -508,13 +606,13 @@ function snap(p,a,shift){let k=rul.k,g;if(shift&&!k){g=Math.round(Math.atan2(p.y
 /* ================= ferramentas ================= */
 let tool='brush',col='#c4501f',col2='#ffffff',selB={brush:findB(store.get('atelie-ult','Caneta pena'))||BR[0],eraser:findB('Caneta técnica')},recent=store.get('atelie-rec',[]);
 const erP={...DEF,size:60,pr:30,stab:10};selB.eraser={n:'Borracha dura',g:'',d:{...erP},p:erP};
-const sm={size:80,op:70,hard:40},fo={tol:28,ref:1,exp:2},so={k:'ret',fill:0,w:12},tx={t:'Oi!',f:'Poppins',b:1,s:160},se={k:'rect'};
-const TOOLS=[['brush','Pincel (B)'],['eraser','Borracha (E)'],['smudge','Borrar (S)'],['fill','Balde (G)'],['pick','Conta-gotas (I)'],['shape','Formas (U)'],['text','Texto (T)'],['select','Seleção (M)'],['move','Mover e transformar (V)'],['hand','Mão (H ou espaço)'],['ruler','Simetria e réguas (R)']];
+selB.smudge=findB(store.get('atelie-esf','Esfuminho de papel'));const fo={tol:28,ref:1,exp:2},so={k:'ret',fill:0,w:12},tx={t:'Oi!',f:'Poppins',b:1,s:160},se={k:'rect'};
+const TOOLS=[['brush','Pincel (B)'],['eraser','Borracha (E)'],['smudge','Esfuminhos (S)'],['fill','Balde (G)'],['pick','Conta-gotas (I)'],['shape','Formas (U)'],['text','Texto (T)'],['select','Seleção (M)'],['move','Mover e transformar (V)'],['hand','Mão (H ou espaço)'],['ruler','Simetria e réguas (R)']];
 const SH={ret:['Retângulo',c=>c.rect(-1,-1,2,2)],arr:['Arredondado',(c,w,h)=>{const r=Math.min(w,h)*.2;c.roundRect(-1,-1,2,2,[{x:r/w*2,y:r/h*2}])}],eli:['Elipse',c=>c.ellipse(0,0,1,1,0,0,TAU)],tri:['Triângulo',c=>{c.moveTo(0,-1);c.lineTo(1,1);c.lineTo(-1,1);c.closePath()}],los:['Losango',c=>{c.moveTo(0,-1);c.lineTo(1,0);c.lineTo(0,1);c.lineTo(-1,0);c.closePath()}],hex:['Hexágono',c=>poly(c,6,0,0)],est:['Estrela',c=>poly(c,5,.45)],cor:['Coração',heart],bal:['Balão',c=>{c.ellipse(0,-.2,1,.8,0,PI*.72,PI*2.58);c.lineTo(-.75,1);c.closePath()}],lin:['Linha'],set:['Seta']};
 function shape(c,p,q){const S=so.w;c.strokeStyle=c.fillStyle=col;c.lineWidth=S;c.lineCap=c.lineJoin='round';c.beginPath();
   if(so.k=='lin'||so.k=='set'){c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);if(so.k=='set'){const g=Math.atan2(q.y-p.y,q.x-p.x),h=S*2.5+10;for(const k of[-.5,.5]){c.moveTo(q.x,q.y);c.lineTo(q.x-Math.cos(g+k)*h,q.y-Math.sin(g+k)*h)}}c.stroke();return}
   const w=Math.abs(q.x-p.x)||.01,h=Math.abs(q.y-p.y)||.01;c.save();c.translate((p.x+q.x)/2,(p.y+q.y)/2);c.scale(w/2,h/2);SH[so.k][1](c,w,h);c.restore();so.fill?c.fill():c.stroke()}
-const B=()=>tool=='eraser'?selB.eraser:selB.brush,Pz=()=>tool=='smudge'?sm:B().p;
+const B=()=>tool=='eraser'?selB.eraser:tool=='smudge'?selB.smudge:selB.brush,Pz=()=>B().p;
 const say=(t,b,f)=>{const o=$('toast');o.textContent=t;if(b){const q=document.createElement('button');q.textContent=b;q.onclick=()=>{o.hidden=true;f()};o.append(q)}o.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>o.hidden=true,b?6000:2600)};
 const canPaint=()=>{const l=cur();if(l.lock)return say('Esta camada está travada. Destrave no painel Camadas.'),0;if(!l.vis)return say('Esta camada está oculta. Mostre-a no painel Camadas.'),0;return 1};
 const toDoc=e=>{const r=view.getBoundingClientRect(),q=VM().inverse().transformPoint({x:e.clientX-r.left,y:e.clientY-r.top});return{x:q.x,y:q.y,p:e.pointerType=='pen'?cl(e.pressure*1.15,.03,1):1}};
@@ -526,8 +624,7 @@ function curve(p){ // estabiliza e suaviza
   st.v+=(Math.min(1,Math.hypot(p.x-l.x,p.y-l.y)*vw.z/45)-st.v)*.25;const n=Math.ceil(d/3),v0=a.v||0;
   for(let i=1;i<=n;i++){const t=i/n,u=1-t,q={x:u*u*a.x+2*u*t*l.x+t*t*mid.x,y:u*u*a.y+2*u*t*l.y+t*t*mid.y,p:a.p+(p.p-a.p)*t,v:v0+(st.v-v0)*t};grow(q);hit(st.mid,st.k?.pad??st.pad);hit(q,st.k?.pad??st.pad);st.smudge?smudge(q):st.k.add(q);st.mid=q}
   st.last=p;st.dirty=1}
-function smudge(b){const a=st.sp,S=sm.size,n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/Math.max(1,S/14)),c=X(cur());for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;c.save();if(sel)c.clip(sel,'evenodd');c.globalAlpha=sm.op/100;if(cur().al)c.globalCompositeOperation='source-atop';c.drawImage(st.buf,x-S/2,y-S/2);c.restore();grab(x,y)}st.sp=b}
-function grab(x,y){const S=sm.size,g=st.buf.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(cur().c,x-S/2,y-S/2,S,S,0,0,S,S);g.globalCompositeOperation='destination-in';g.drawImage(tip('redonda','#000000',sm.hard,S),0,0,S,S)}
+const smudge=b=>st.sm.move(b);
 function begin(e){const p=toDoc(e),l=cur();
   if(tool=='pick'||e.altKey){pickAt(p);return}
   if(tool=='select'){st={lasso:new Path2D,a:p,ms:[1],pts:[p]};return}
@@ -537,7 +634,7 @@ function begin(e){const p=toDoc(e),l=cur();
   if(tool=='fill'){fill(p);return}
   remember();const b0={x:p.x,y:p.y,X:p.x,Y:p.y},ms=mats();
   if(tool=='shape'){st={shape:1,k:{pad:so.w*4+20},a:p,b:p,ms,b0,P:{...DEF,pap:14,rel:50}};return}
-  if(tool=='smudge'){const S=sm.size;st={smudge:1,P:{stab:0},pad:S,pre:crop(l.c,{x:0,y:0,w:W,h:H}),buf:mk(S,S),sp:p,b0,ms:[1],a:p,s:p,mid:p,last:p,v:0};grab(p.x,p.y);return}
+  if(tool=='smudge'){const P={...B().p};st={smudge:1,P:{stab:0},pad:P.size*(.75+P.scat/100)+4,pre:crop(l.c,{x:0,y:0,w:W,h:H}),sm:new Smear(l.c,P,{sel,al:l.al}),b0,ms:[1],a:p,s:p,mid:{...p,v:0},last:p,v:0};st.sm.start(p);hit(p,st.pad);askS();return}
   const P={...B().p};if(P.edge&&E.width!=W){E=mk(W,H);EX=E.getContext('2d')}st={P,er:tool=='eraser',ms,b0,a:p,s:p,mid:{...p,v:0},last:p,v:0,dirty:1,k:new Stroke(P,tool=='eraser'?'#000000':col,ms,LX,EX)};st.k.add({...p,v:0});st.t=performance.now();hit(p,st.k.pad);askS()}
 function move(e){if(st.lasso){const p=toDoc(e),a=st.a,q=st.lasso=new Path2D;if(se.k=='rect')q.rect(Math.min(a.x,p.x),Math.min(a.y,p.y),Math.abs(p.x-a.x),Math.abs(p.y-a.y));else if(se.k=='eli')q.ellipse((a.x+p.x)/2,(a.y+p.y)/2,Math.abs(p.x-a.x)/2,Math.abs(p.y-a.y)/2,0,0,TAU);else{st.pts.push(p);st.pts.forEach((z,i)=>i?q.lineTo(z.x,z.y):q.moveTo(z.x,z.y));q.closePath()}st.moved=Math.hypot(p.x-a.x,p.y-a.y)>3||st.moved;return ask()}
   if(st.tm)return tfMove(toDoc(e),e);
@@ -592,10 +689,10 @@ $('undo').onclick=undo;$('redo').onclick=redo;$('fit').onclick=fit;
 const mid=()=>{const a=area();return[a.x+a.w/2,a.y+a.h/2]};$('zi').onclick=()=>zoomAt(...mid(),1.25);$('zo').onclick=()=>zoomAt(...mid(),.8);$('zoom').onclick=()=>zoomAt(...mid(),1/dpr/vw.z);
 $('vf').onclick=()=>{const[x]=mid();vw.x=2*x-vw.x;vw.f*=-1;vw.r*=-1;ask()};
 const zen=()=>{const z=document.body.classList.toggle('zen');$('show').hidden=!z;fit()};$('zen').onclick=$('show').onclick=zen;
-$('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t=='ruler'){panel('pl','rul');return}if(t==tool&&(t=='brush'||t=='eraser'))panel('pl','lib');setTool(t)};
+$('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t=='ruler'){panel('pl','rul');return}const o=!$('pl').hidden&&pt.pl!='rul';if(t=='smudge'){const same=tool==t;setTool(t);if(!o||same)panel('pl','lib');return}if(t==tool&&(t=='brush'||t=='eraser'))panel('pl','lib');setTool(t)};
 function setTool(t){if(tf&&t!='move')endTf(true);tool=t;document.querySelectorAll('#rail button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));curs();sync();opts();if(!$('pl').hidden&&pt.pl!='rul')drawPl();ask()}
-function sync(){const P=Pz();$('size').value=Math.log(P.size)/Math.log(600)*1000;$('sizen').value=P.size;$('op').value=$('opn').value=P.op;$('bb').lastChild.textContent=tool=='smudge'?'Borrar':B().n;const c=$('bb').firstElementChild;try{preview(c,B().p,'#4a2413',78,34,16)}catch{}c.style.cssText='background:#fff;border-radius:7px';$('chip').firstChild.style.background=col;$('swap').style.background=col2}
-function setP(k,v,from){const P=Pz();if(k=='size')v=cl(Math.round(v)||1,1,600);P[k]=v;if(tool=='smudge'){}else if(B().g)keepB(B());$('size').value=Math.log(P.size)/Math.log(600)*1000;if(from!='sizen')$('sizen').value=P.size;$('op').value=P.op;if(from!='opn')$('opn').value=P.op;clearTimeout(setP.t);setP.t=setTimeout(()=>{sync();test()},90);
+function sync(){const P=Pz();$('size').value=Math.log(P.size)/Math.log(600)*1000;$('sizen').value=P.size;$('op').value=$('opn').value=P.op;$('bb').lastChild.textContent=B().n;const c=$('bb').firstElementChild;try{B().s?smearPrev(c,B().p,78,34):preview(c,B().p,'#4a2413',78,34,16)}catch{}c.style.cssText='background:#fff;border-radius:7px';$('chip').firstChild.style.background=col;$('swap').style.background=col2}
+function setP(k,v,from){const P=Pz();if(k=='size')v=cl(Math.round(v)||1,1,600);P[k]=v;if(B().g)keepB(B());$('size').value=Math.log(P.size)/Math.log(600)*1000;if(from!='sizen')$('sizen').value=P.size;$('op').value=P.op;if(from!='opn')$('opn').value=P.op;clearTimeout(setP.t);setP.t=setTimeout(()=>{sync();test()},90);
   const a=$('p-'+k),b=$('n-'+k);if(a&&from!='p')a.value=v;if(b&&from!='n')b.value=v}
 $('size').oninput=e=>setP('size',600**(e.target.value/1000));$('op').oninput=e=>setP('op',+e.target.value);
 $('sizen').onchange=e=>setP('size',+e.target.value);$('opn').onchange=e=>setP('op',cl(+e.target.value||1,1,100));
@@ -607,11 +704,10 @@ function opts(){const o=$('opt');let h='';
   else if(tool=='text')h=`<input type="text" id="t-t" value="${esc(tx.t)}" aria-label="Texto" style="width:150px" maxlength="80"><select id="t-f" aria-label="Fonte">${['Poppins','Caprasimo','Georgia','Impact','Courier New','Comic Sans MS','Brush Script MT'].map(f=>`<option ${f==tx.f?'selected':''}>${f}</option>`).join('')}</select>`+rg('t-s','Tamanho',tx.s,20,600)+seg('tb',[[0,'Normal'],[1,'Negrito']],tx.b)+'<span>Toque na tela para colocar</span>';
   else if(tool=='select')h=seg('se',[['rect','Retângulo'],['eli','Elipse'],['laco','Laço livre']],se.k)+(sel?'<button data-a="inv">Inverter</button><button data-a="del">Apagar dentro</button><button data-a="cp">Copiar para camada</button><button data-a="mv">Mover</button><button data-a="no">Desmarcar</button>':'<button data-a="all">Tudo</button>');
   else if(tool=='move')h=tf?`<button data-a="fh">${ic('fliph')}Espelhar</button><button data-a="fv">${ic('flipv')}Virar</button><button data-a="r90">Girar 90°</button><button data-a="x">Cancelar</button><button data-a="ok" class="go">Aplicar</button>`:'<span>Arraste para mover a camada</span>';
-  else if(tool=='smudge')h=rg('m-h','Dureza',sm.hard,0,100);
   else if(tool=='pick')h='<span>Toque numa cor da tela. Atalho: botão direito ou Alt</span>';
   else if(sel)h='<span>Pintando só dentro da seleção</span><button data-a="no">Desmarcar</button>';
   o.innerHTML=h;o.hidden=!h}
-$('opt').oninput=e=>{const t=e.target,v=+t.value;if(t.nextElementSibling?.tagName=='OUTPUT')t.nextElementSibling.textContent=v;({'f-tol':()=>fo.tol=v,'f-exp':()=>fo.exp=v,'s-w':()=>so.w=v,'t-t':()=>tx.t=t.value,'t-f':()=>tx.f=t.value,'t-s':()=>tx.s=v,'m-h':()=>sm.hard=v})[t.id]?.()};
+$('opt').oninput=e=>{const t=e.target,v=+t.value;if(t.nextElementSibling?.tagName=='OUTPUT')t.nextElementSibling.textContent=v;({'f-tol':()=>fo.tol=v,'f-exp':()=>fo.exp=v,'s-w':()=>so.w=v,'t-t':()=>tx.t=t.value,'t-f':()=>tx.f=t.value,'t-s':()=>tx.s=v})[t.id]?.()};
 const selAll=()=>{sel=new Path2D;sel.rect(0,0,W,H);opts();ask()};
 const selDel=()=>{if(sel&&canPaint())px(cur(),null,()=>{const x=X(cur());x.save();x.globalCompositeOperation='destination-out';x.fill(sel,'evenodd');x.restore()})};
 $('opt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v,g=b.parentElement.dataset.g;
@@ -625,20 +721,21 @@ function tabs(){document.body.classList.toggle('pl',!$('pl').hidden);document.bo
 const head=(o,v)=>`<header>${o.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${k==v}">${n}</button>`).join('')}<button class="x" data-tab="x" aria-label="Fechar">${ic('x')}</button></header>`;
 function drawPl(){const p=$('pl');
   if(pt.pl=='rul'){p.innerHTML=head([['rul','Simetria e réguas']],'rul')+`<div><h2>Simetria</h2>${seg('sym',[[0,'Livre'],[1,'Espelho'],[2,'4 lados'],[3,'Rotação'],[4,'Mandala']],sym.k)}<div class="pr" style="margin-top:6px"><span>Divisões</span><input type="range" id="sn" min="3" max="24" value="${sym.n}"><output>${sym.n}</output></div><h2>Régua</h2>${seg('rul',[['','Nenhuma'],['reta','Paralelas'],['radial','Radial'],['circ','Círculos']],rul.k)}<div class="pr" style="margin-top:6px"><span>Ângulo da reta</span><input type="range" id="ra" min="0" max="180" value="${rul.a}"><output>${rul.a}</output></div><label class="chk"><input type="checkbox" id="gr" ${grid?'checked':''}> Mostrar grade</label></div>`;return}
-  p.innerHTML=head([['lib','Pincéis'],['cfg','Personalizar']],pt.pl)+`<div id="plb"></div>`;pt.pl=='lib'?drawLib():drawCfg()}
-function drawLib(){const g=[...LIB.map(l=>l[0]),'Favoritos','Meus'];$('plb').innerHTML=`<input type="search" id="find" placeholder="Buscar entre ${BR.length} pincéis" aria-label="Buscar pincel" value="${esc(find)}"><div class="cats">${g.map(n=>`<button data-c="${n}" aria-pressed="${n==cat&&!find}">${n}</button>`).join('')}</div><div id="lst"></div>`;list()}
+  p.innerHTML=head([['lib',tool=='smudge'?'Esfuminhos':'Pincéis'],['cfg','Personalizar']],pt.pl)+`<div id="plb"></div>`;pt.pl=='lib'?drawLib():drawCfg()}
+function drawLib(){if(tool=='smudge'){$('plb').innerHTML=`<p class="tipx">Misturam a tinta que já está na camada. Escolha um e passe por cima do desenho.</p><div id="lst"></div>`;return list()}const g=[...LIB.map(l=>l[0]),'Favoritos','Meus'];$('plb').innerHTML=`<input type="search" id="find" placeholder="Buscar entre ${BR.length} pincéis" aria-label="Buscar pincel" value="${esc(find)}"><div class="cats">${g.map(n=>`<button data-c="${n}" aria-pressed="${n==cat&&!find}">${n}</button>`).join('')}</div><div id="lst"></div>`;list()}
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function list(){const l=BR.filter(b=>find?nz(b.n+b.g).includes(nz(find)):cat=='Favoritos'?favs.has(b.n):b.g==cat),dark=getComputedStyle(document.body).color;const C=hex(dark.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>dark.startsWith('color')?v*255:v));
-  $('lst').innerHTML=l.map(b=>`<div class="br ${b==B()?'sel':''}"><button data-b="${esc(b.n)}"><canvas></canvas><span>${esc(b.n)}</span></button><button data-f="${esc(b.n)}" class="${favs.has(b.n)?'on':''}" aria-label="Favoritar ${esc(b.n)}">${ic('star')}</button></div>`).join('')||(cat=='Meus'?'<p>Abra Personalizar, ajuste um pincel e toque em Salvar como novo.</p>':'<p>Nenhum pincel aqui. Toque na estrela para favoritar.</p>');
-  previews([...$('lst').querySelectorAll('canvas')].map((c,i)=>()=>preview(c,{...l[i].p,blend:'source-over',op:100},l[i]==B()?'#ffffff':C,108,40,18)))}
-function pickB(b){if(tool!='eraser'&&tool!='brush')setTool('brush');if(tool=='eraser')selB.eraser=b;else{selB.brush=b;store.set('atelie-ult',b.n)}sync();if(!$('pl').hidden&&pt.pl!='rul')drawPl()}
+function list(){const l=tool=='smudge'?SB:BR.filter(b=>find?nz(b.n+b.g).includes(nz(find)):cat=='Favoritos'?favs.has(b.n):b.g==cat),dark=getComputedStyle(document.body).color;const C=hex(dark.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>dark.startsWith('color')?v*255:v));
+  $('lst').innerHTML=l.map(b=>`<div class="br ${b==B()?'sel':''}"><button data-b="${esc(b.n)}"><canvas></canvas><span>${esc(b.n)}</span></button><button data-f="${esc(b.n)}" ${b.s?'hidden':''} class="${favs.has(b.n)?'on':''}" aria-label="Favoritar ${esc(b.n)}">${ic('star')}</button></div>`).join('')||(cat=='Meus'?'<p>Abra Personalizar, ajuste um pincel e toque em Salvar como novo.</p>':'<p>Nenhum pincel aqui. Toque na estrela para favoritar.</p>');
+  previews([...$('lst').querySelectorAll('canvas')].map((c,i)=>()=>l[i].s?smearPrev(c,l[i].p,108,40):preview(c,{...l[i].p,blend:'source-over',op:100},l[i]==B()?'#ffffff':C,108,40,18)))}
+function pickB(b){if(b.s){selB.smudge=b;if(tool!='smudge')setTool('smudge');store.set('atelie-esf',b.n);sync();if(!$('pl').hidden)drawPl();return}if(b.p.tip=='duas'||b.p.grad)say('Usa as duas cores do seletor. Troque com X ou no botão menor.');if(tool!='eraser'&&tool!='brush')setTool('brush');if(tool=='eraser')selB.eraser=b;else{selB.brush=b;store.set('atelie-ult',b.n)}sync();if(!$('pl').hidden&&pt.pl!='rul')drawPl()}
 const row=(k,n,a,b,P)=>`<div class="pr"><label for="p-${k}">${n}</label><input type="range" id="p-${k}" min="${a}" max="${b}" value="${P[k]}"><input type="number" id="n-${k}" min="${a}" max="${b}" value="${P[k]}" aria-label="${n}, valor"></div>`;
-function drawCfg(){const P=B().p,fx=!!P.fx,b=B();$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do traço"></canvas><div style="display:flex;align-items:center;margin-top:8px"><b style="flex:1">${esc(b.n)}</b></div><div class="row" style="margin-top:4px"><button data-k="reset">Restaurar</button>${b.g=='Meus'?'<button data-k="rm">Excluir</button>':''}</div>`+
+function drawCfg(){if(tool=='smudge')return cfgS();const P=B().p,fx=!!P.fx,b=B();$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do traço"></canvas><div style="display:flex;align-items:center;margin-top:8px"><b style="flex:1">${esc(b.n)}</b></div><div class="row" style="margin-top:4px"><button data-k="reset">Restaurar</button>${b.g=='Meus'?'<button data-k="rm">Excluir</button>':''}</div>`+
   PM.map(([g,l])=>{const q=l.filter(k=>!fx||FXK.has(k[0]));if(!q.length)return'';return`<h2>${g}</h2>`+(g=='Ponta'?`<div class="tips">${Object.entries(T).map(([k,t])=>`<button data-tip="${k}" title="${t[0]}" aria-label="Ponta ${t[0]}" aria-pressed="${k==P.tip}"><canvas width="48" height="48"></canvas></button>`).join('')}</div>`:'')+(g=='Textura'?`<div class="pr" style="grid-template-columns:104px 1fr"><label for="gt">Tipo</label><select id="gt">${Object.entries(GR).map(([k,n])=>`<option value="${k}" ${k==P.gtype?'selected':''}>${n}</option>`).join('')}</select></div>`:'')+q.map(k=>row(...k,P)).join('')+(g=='Reação ao papel'?`<div class="pr" style="grid-template-columns:104px 1fr"><label for="pm">Tipo de tinta</label><select id="pm"><option value="seco" ${P.pm=='seco'?'selected':''}>Seca: pega nos altos do papel</option><option value="molhado" ${P.pm=='molhado'?'selected':''}>Molhada: junta nos baixos</option></select></div>`:'')+(g=='Ponta'?`<label class="chk"><input type="checkbox" id="fol" ${P.follow?'checked':''}> Girar conforme a direção</label>`:'')}).join('')+
   `<h2>Mesclagem</h2><select id="bl" aria-label="Modo de mesclagem do pincel">${Object.entries(MODES).map(([k,n])=>`<option value="${k}" ${k==P.blend?'selected':''}>${n}</option>`).join('')}</select><h2>Guardar este ajuste</h2><input type="text" id="nn" maxlength="28" placeholder="Nome do pincel" aria-label="Nome do novo pincel"><div class="row"><button data-k="new" class="go">Salvar como novo</button></div>`;
   previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));test()}
-function test(){const c=$('test');warm();if(c&&!$('pl').hidden)preview(c,B().p,col=='#ffffff'?'#8d86a0':col,278,84,54,tex())}
-function warm(){const P=B().p;if(P.fx||tool=='eraser')return;const n=P.cj||P.lj?0:VAR[P.tip]||1;for(let i=0;i<n;i++)tip(P.tip,col,P.hard,P.size,i);if(P.grain)grain(P.gtype);}
+function cfgS(){const b=B(),P=b.p;$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do esfuminho"></canvas><div class="row" style="margin-top:8px;align-items:center"><b style="flex:1">${esc(b.n)}</b><button data-k="reset">Restaurar</button></div><h2>Modo</h2><select id="smo" aria-label="Modo do esfuminho">${Object.entries(SMO).map(([k,n])=>`<option value="${k}" ${k==P.mode?'selected':''}>${n}</option>`).join('')}</select>`+SPM.map(([g,l])=>`<h2>${g}</h2>`+(g=='Ponta'?`<div class="tips">${['redonda','lamina','quadrada','lingua','trincha','pente','cerdas','seca','pontos','giz','esponja','nuvem','aguada','batida','tufo','digital','anel','estrela'].map(k=>`<button data-tip="${k}" title="${T[k][0]}" aria-label="Ponta ${T[k][0]}" aria-pressed="${k==P.tip}"><canvas width="48" height="48"></canvas></button>`).join('')}</div>`:'')+l.map(k=>row(...k,P)).join('')+(g=='Ponta'?`<label class="chk"><input type="checkbox" id="fol" ${P.follow?'checked':''}> Girar conforme a direção</label>`:'')).join('');previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));test()}
+function test(){const c=$('test');if(tool=='smudge'){if(c&&!$('pl').hidden)smearPrev(c,B().p,278,84);return}warm();if(c&&!$('pl').hidden)preview(c,B().p,col=='#ffffff'?'#8d86a0':col,278,84,54,tex())}
+function warm(){const P=B().p;if(P.fx||tool=='eraser'||tool=='smudge')return;const n=P.cj||P.lj?0:VAR[P.tip]||1;for(let i=0;i<n;i++)tip(P.tip,col,P.hard,P.size,i);if(P.grain)grain(P.gtype);}
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab)return d.tab=='x'?($('pl').hidden=true,tabs()):(pt.pl=d.tab,drawPl());
   if(d.c){cat=d.c;find='';return drawLib()}
@@ -650,8 +747,8 @@ $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.da
   if(d.k=='rm'){const q=B();BR.splice(BR.indexOf(q),1);mine=mine.filter(m=>m.n!=q.n);delete saved[q.n];store.set('atelie-meus',mine);store.set('atelie-pinceis',saved);if(tool=='eraser')selB.eraser=findB('Caneta técnica');if(selB.brush==q)selB.brush=BR[0];pt.pl='lib';sync();drawPl()}
   if(d.k=='new'){let n=$('nn').value.trim()||B().n+' meu',i=2,o=n;while(findB(n))n=o+' '+i++;const q={n,g:'Meus',d:{...B().p},p:{...B().p}};BR.push(q);mine.push({n,d:q.d});store.set('atelie-meus',mine);cat='Meus';find='';pt.pl='lib';pickB(q);say('Pincel salvo em Meus.')}};
 $('pl').addEventListener('input',e=>{const t=e.target,k=t.id;if(k=='find'){find=t.value;list()}else if(k.startsWith('p-'))setP(k.slice(2),+t.value,'p');else if(k=='sn'||k=='ra'){k=='sn'?sym.n=+t.value:rul.a=+t.value;t.nextElementSibling.textContent=t.value;ask()}else if(k=='gr'){grid=t.checked;ask()}});
-$('pl').addEventListener('change',e=>{const t=e.target,k=t.id;if(k.startsWith('n-'))setP(k.slice(2),cl(+t.value||0,+t.min,+t.max));else if(k=='gt')setP('gtype',t.value);else if(k=='pm')setP('pm',t.value);else if(k=='bl')setP('blend',t.value);else if(k=='fol')setP('follow',+t.checked)});
-$('bb').onclick=()=>{if(tool!='brush'&&tool!='eraser')setTool('brush');panel('pl','lib')};
+$('pl').addEventListener('change',e=>{const t=e.target,k=t.id;if(k.startsWith('n-'))setP(k.slice(2),cl(+t.value||0,+t.min,+t.max));else if(k=='gt')setP('gtype',t.value);else if(k=='pm')setP('pm',t.value);else if(k=='smo')setP('mode',t.value);else if(k=='bl')setP('blend',t.value);else if(k=='fol')setP('follow',+t.checked)});
+$('bb').onclick=()=>{if(tool!='brush'&&tool!='eraser'&&tool!='smudge')setTool('brush');panel('pl','lib')};
 
 /* cor */
 const PAL='#17111f #4a4358 #8d86a0 #c9c4d4 #ffffff #4a2a1a #7a4326 #b5764a #e0a878 #ffd3b0 #ffe9d6 #8e1230 #e5252a #ff5b4a #ff8a1f #e8a92a #ffd94a #b6e032 #5fbf3a #1f8a45 #0d5b3f #13b5a5 #7fe3e8 #28a7f0 #1f56d8 #1b2a78 #3d2352 #6a35c9 #a970ff #c4501f #ff6fb0 #ffc4dd'.split(' ');
@@ -695,7 +792,7 @@ $('pr').addEventListener('change',e=>{const t=e.target;if(t.id=='x-i'||t.id=='x-
 $('pr').addEventListener('pointerdown',e=>{const g=e.target.closest('.gr');if(!g||st)return;e.preventDefault();endTf(true);const row=g.closest('.la'),a=+row.dataset.i;let to=null;g.setPointerCapture(e.pointerId);row.classList.add('drag');
   g.onpointermove=v=>{const q=[...document.querySelectorAll('.la[data-i]')];q.forEach(x=>x.classList.remove('ab','be'));to=null;const o=q.find(x=>{const r=x.getBoundingClientRect();return v.clientY>=r.top&&v.clientY<r.bottom});if(!o||o==row)return;const r=o.getBoundingClientRect(),up=v.clientY<r.top+r.height/2,i=+o.dataset.i;o.classList.add(up?'ab':'be');to=up?i+1:i;const b=$('lb').getBoundingClientRect();if(v.clientY<b.top+30)$('lb').scrollTop-=8;if(v.clientY>b.bottom-30)$('lb').scrollTop+=8};
   g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=null;row.classList.remove('drag');if(to==null||to==a||to==a+1)return drawLayers();const id=cur().id;struct(()=>{const[l]=layers.splice(a,1);layers.splice(to>a?to-1:to,0,l);act=layers.findIndex(l=>l.id==id)})}});
-$('lay').onclick=()=>panel('pr','lay');$('chip').onclick=()=>panel('pr','cor');const swap=()=>{const c=col;col=col2;col2=c;setCol(col);$('swap').style.background=col2};$('swap').onclick=swap;
+$('lay').onclick=()=>panel('pr','lay');$('chip').onclick=()=>panel('pr','cor');const swap=()=>{setTimeout(()=>{sync();test()},0);const c=col;col=col2;col2=c;setCol(col);$('swap').style.background=col2};$('swap').onclick=swap;
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addImage(f)};
 
 /* ajustes de imagem */
