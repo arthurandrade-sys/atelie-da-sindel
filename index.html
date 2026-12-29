@@ -47,7 +47,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;text-align:cen
 .pan>header{display:flex;gap:3px;padding:6px;border-bottom:1px solid var(--line)}.pan>header button{flex:1 1 auto;min-height:36px}.pan>header .x{flex:0 0 36px;padding:0}
 .pan>div{padding:10px;overflow-y:auto;overscroll-behavior:contain}
 .pan h2{font:400 17px/1.2 var(--disp);margin:16px 0 6px}.pan h2:first-child{margin-top:0}
-.tipx{margin:0 0 8px;color:var(--dim)}.cats{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.cats button{min-height:32px;padding:0 9px;background:var(--soft);font-size:13px}.cats button[aria-pressed=true]{background:var(--hot)}
+.tipx{margin:0 0 8px;color:var(--dim)}.tl{display:block;width:112px!important;height:17px!important;margin-top:1px}.tl.big{width:100%!important;max-width:278px;height:42px!important;margin:6px 0 2px}.br span{line-height:1.2}.grh{font:600 12px Poppins,sans-serif;letter-spacing:0;color:var(--dim);margin:10px 4px 3px}.subs{margin-top:-2px!important}.subs button{min-height:28px!important;font-size:12px!important;background:none!important;border:1px solid var(--soft)!important;color:inherit}.subs button[aria-pressed=true]{background:var(--soft)!important}.cats{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.cats button{min-height:32px;padding:0 9px;background:var(--soft);font-size:13px}.cats button[aria-pressed=true]{background:var(--hot)}
 .br{display:flex;border-radius:9px;margin-bottom:2px}.br:hover{background:var(--soft)}.br button:hover{background:none}
 .br>button:first-child{flex:1;display:grid;grid-template-columns:108px minmax(0,1fr);text-align:left;padding:2px 4px;gap:8px;justify-items:start;min-height:44px}
 .br canvas{width:108px;height:40px}.br>button+button{width:38px;padding:0;color:var(--dim)}.br .on{color:var(--hot)}.on svg{fill:currentColor}
@@ -155,6 +155,7 @@ body.zen .bar:not(#show):not(#game),body.zen .pan{display:none}
 <script>
 {
 const CELL=matchMedia('(pointer:coarse)').matches,$=i=>document.getElementById(i),PI=Math.PI,TAU=PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const G2=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return G2.call(this,t,t=='2d'?{willReadFrequently:true,...o}:o)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -245,13 +246,13 @@ function grain(n){if(grC[n])return grC[n];const s=256,c=mk(s,s),x=c.getContext('
   x.putImageData(im,0,0);return grC[n]=c}
 
 /* ================= parâmetros e pincéis ================= */
-const DEF={size:20,op:100,flow:100,space:8,stab:20,min:0,tin:0,tout:0,pr:60,po:0,sp:0,tip:'redonda',hard:100,round:100,angle:0,follow:0,scat:0,sj:0,aj:0,fj:0,count:1,cj:0,lj:0,grain:0,gtype:'papel',gs:100,edge:0,blend:'source-over',pap:0,pm:'seco',rel:0,vf:0,dry:0,dirw:0,grad:0};
+const DEF={size:20,op:100,flow:100,space:8,stab:20,min:0,tin:0,tout:0,pr:60,po:0,sp:0,tip:'redonda',hard:100,round:100,angle:0,follow:0,scat:0,sj:0,aj:0,fj:0,count:1,cj:0,lj:0,grain:0,gtype:'papel',gs:100,edge:0,blend:'source-over',pap:0,pm:'seco',rel:0,vf:0,dry:0,dirw:0,grad:0,hue:0};
 const two=()=>col2=='#ffffff'&&two.p?'#e8a92a':col2;
 const PM=[['Traço',[['size','Tamanho',1,600],['op','Opacidade',1,100],['flow','Fluxo',1,100],['space','Espaçamento',1,300],['stab','Estabilizador',0,100]]],
 ['Espessura',[['tin','Afinar no início',0,100],['tout','Afinar no fim',0,100],['min','Espessura mínima',0,100],['sp','Afinar com a velocidade',0,100],['dirw','Engrossar ao descer',0,100],['pr','Pressão no tamanho',0,100],['po','Pressão na opacidade',0,100]]],
 ['Ponta',[['hard','Dureza',0,100],['round','Achatamento',5,100],['angle','Ângulo',0,360]]],
 ['Dispersão',[['scat','Espalhar',0,300],['count','Quantidade',1,12],['sj','Variar tamanho',0,100],['aj','Variar ângulo',0,100],['fj','Variar fluxo',0,100]]],
-['Tinta',[['dry','Secar ao longo do traço',0,100],['vf','Clarear com a velocidade',0,100],['grad','Passar para a 2ª cor',0,100]]],
+['Tinta',[['dry','Secar ao longo do traço',0,100],['vf','Clarear com a velocidade',0,100],['grad','Passar para a 2ª cor',0,100],['hue','Mudar de cor sozinho',0,100]]],
 ['Variação de cor',[['cj','Matiz',0,100],['lj','Luminosidade',0,100]]],
 ['Textura',[['grain','Intensidade',0,100],['gs','Escala',20,400],['edge','Borda molhada',0,100]]],
 ['Reação ao papel',[['pap','Quanto o papel aparece',0,100],['rel','Relevo e sombra',0,100]]]];
@@ -354,6 +355,345 @@ cato('Canetas').push(
 ['Caneta falhando',{size:8,fx:'Caneta falhando',stab:20}],
 ['Glitter',{size:22,fx:'Glitter',stab:30}],
 ['Metálica',{size:20,fx:'Metálica',stab:42}]);
+/* ================= terceira leva: catálogo grande, com desenho de cada ferramenta ================= */
+Object.assign(T,{
+cera:['Cera',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.8,.98,d+(g(36)-.5)*.3))*sst(.3,.42,g(230)*.55+f(16)*.5))],
+feltro:['Feltro',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.84,.97,d+(f(9)-.5)*.12))*(.7+f(22)*.45))],
+gasto:['Ponta gasta',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.5,.6,d*(.75+g(60)*.55)+(f(8)-.5)*.3))*sst(.28,.5,f(20)))],
+fibra:['Fibras soltas',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.7,.95,d))*sst(.5,.66,f(30,3)))],
+mineral:['Mineral',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.5,1,d))*(.25+.9*sst(.52,.62,f(44))))],
+papelao:['Papel amassado',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.75,.95,d+(g(60)-.5)*.5))*sst(.0,.1,.1-Math.abs(g(90)-.5)+.03)+(1-sst(.7,.9,d))*.0)],
+filme:['Filme plástico',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>{const u=Math.abs(g(70,160)-.5),v=Math.abs(g(170,60)-.5);return(1-sst(.8,1,d))*(.16+.84*(1-sst(.012,.05,Math.min(u,v))))})],
+madeira:['Veio de madeira',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>Math.abs(y)>.5||Math.abs(x)>.95?0:sst(.35,.75,.5+.5*Math.sin(x*38+g(60)*14)))],
+sal:['Sal',c=>{for(let i=0;i<13;i++){const[x,y]=inDisk(.86),r=rnd(.03,.11);for(let k=0;k<9;k++){const g=k/9*TAU+R();c.globalAlpha=rnd(.4,1);c.lineWidth=r*.24;c.strokeStyle=c.fillStyle;c.beginPath();c.moveTo(x+Math.cos(g)*r*.35,y+Math.sin(g)*r*.35);c.lineTo(x+Math.cos(g)*r*rnd(.8,1.4),y+Math.sin(g)*r*rnd(.8,1.4));c.stroke()}}}],
+trapo:['Trama de pano',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>(1-sst(.62,.92,d+(g(50)-.5)*.6))*sst(.35,.7,(.5+.5*Math.sin(x*44+g(40)*5))*(.5+.5*Math.sin(y*44+g(50)*5))*1.4+f(20)*.25))],
+penugem:['Penugem',c=>{for(let i=0;i<46;i++){const g=R()*TAU,a=rnd(.1,.5),b=rnd(.6,.98);c.globalAlpha=rnd(.12,.6);c.lineWidth=rnd(.008,.024);c.strokeStyle=c.fillStyle;c.beginPath();c.moveTo(Math.cos(g)*a,Math.sin(g)*a);c.quadraticCurveTo(Math.cos(g+.3)*(a+b)/2,Math.sin(g+.3)*(a+b)/2,Math.cos(g+.15)*b,Math.sin(g+.15)*b);c.stroke()}}],
+halo:['Borda molhada',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>{const r=d+(g(44)-.5)*.4;return(1-sst(.76,.82,r))*(.2+.8*sst(.56,.76,r))})],
+sangra:['Tinta que sangra',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>1-sst(.4,.52,d+(f(13)-.5)*.75))],
+dupla:['Duas minas',c=>{dot(c,-.66,0,.24);dot(c,.66,0,.24)}],
+tres:['Três pontas',c=>{dot(c,-.74,0,.2);dot(c,0,0,.2);dot(c,.74,0,.2)}],
+cinco:['Cinco pontas',c=>{for(let i=-2;i<3;i++)dot(c,i*.43,0,.075)}],
+buques:['Vários pincéis',c=>{for(let i=0;i<7;i++){const x=-.86+i*.287;c.globalAlpha=rnd(.6,1);c.beginPath();c.ellipse(x,0,.12,rnd(.5,.9),0,0,TAU);c.fill()}}],
+farpas:['Farpas',c=>{for(let i=0;i<26;i++){const x=rnd(-.92,.92);c.globalAlpha=rnd(.25,1);c.beginPath();c.ellipse(x,rnd(-.2,.2),rnd(.006,.035),rnd(.3,.95),rnd(-.12,.12),0,TAU);c.fill()}}],
+talho:['Corte de faca',(c,C)=>noiseTip(c,C,(x,y,d,f,g)=>Math.abs(x)>.95||Math.abs(y)>.85?0:sst(.3,.36,g(150,20)*.8+f(30,3)*.3)*(1-.45*sst(-.8,.8,y)))]
+});
+FX['Rabisco']=[34,0,(c,a,b,s,S,C)=>every(a,b,s,S*.3,(x,y)=>{const[u,v]=inDisk(S*.5),X=x+u,Y=y+v;if(s.q){c.globalAlpha=rnd(.45,.95);c.strokeStyle=C;c.lineWidth=Math.max(.8,S*rnd(.04,.09));c.lineCap='round';c.beginPath();c.moveTo(s.q[0],s.q[1]);c.quadraticCurveTo(x+rnd(-.4,.4)*S,y+rnd(-.4,.4)*S,X,Y);c.stroke();c.globalAlpha=1}s.q=[X,Y]})];
+Object.assign(VAR,{cera:3,gasto:3,mineral:4,papelao:4,filme:4,sal:4,trapo:4,penugem:4,halo:3,sangra:4,fibra:2,farpas:3});
+// g: família, n: nome, sub: grupo, art: desenho, tx: para que serve, p: ajustes
+const INFO={},put=(g,sub,l)=>l.forEach(([n,art,tx,p])=>{INFO[n]={sub,art,tx};if(p)cato(g).push([n,p])});
+const gf=o=>({tip:'grafite',aj:100,space:8,sj:10,fj:18,min:40,pr:45,po:60,...o});
+put('Lápis','Grafite duro',[
+['Lápis 9H','lapis #2f5d46 #a9a9ac 4','Quase não marca. Bom para construção que some depois.',{size:3,flow:30,grain:24,space:14,tin:8,tout:12,min:50,po:30,op:62}],
+['Lápis 6H','lapis #2f5d46 #9b9ba0 4','Linha cinza, fina e seca.',{size:3,flow:44,grain:28,space:12,tin:8,tout:10,min:50,po:40,op:74}],
+['Lápis 4H','lapis #2f6a52 #8d8d92 4','Traço claro para planta e perspectiva.',{size:4,flow:52,grain:32,space:11,tin:10,tout:12,min:45,po:45,op:82}],
+['Lápis 2H fino','lapis #2f6a52 #77777c 4','Claro e preciso.'],
+['Lápis H','lapis #3a7267 #6b6b70 4','Um pouco mais escuro que o 2H, ainda firme.',gf({size:5,flow:52,grain:32,space:12})],
+['Lápis F','lapis #3a7267 #5f5f63 4','Ponta que dura, entre o H e o HB.',gf({size:6,flow:60,grain:30,space:10})]]);
+put('Lápis','Grafite macio',[
+['Lápis HB','lapis #e8a92a #4b4b4e 4','O lápis de sempre.'],
+['Lápis B','lapis #c4501f #454548 4','Mais escuro que o HB, ainda com ponta.',gf({size:9,flow:66,grain:32})],
+['Lápis 2B','lapis #c4501f #3d3d40 5','Esboço solto e sombra leve.',gf({size:11,flow:68,grain:33,space:7})],
+['Lápis 4B','lapis #a8371c #333336 5','Sombra cheia e macia.',gf({size:16,flow:62,grain:32,space:7})],
+['Lápis 6B macio','lapis #8c2a18 #2b2b2e 6','Grão aberto e preto intenso.'],
+['Lápis 8B','lapis #6d1f14 #232326 6','Muito macio, enche rápido.',gf({size:30,flow:58,grain:26,space:5,pr:55})],
+['Lápis 12B fosco','lapis #1f1f22 #101012 7','Preto fosco, sem brilho de grafite.',{size:36,tip:'carvao',space:5,flow:66,grain:16,aj:100,min:40,pr:55,po:55}],
+['Toco de lápis','lapis #e8a92a #4b4b4e 7','Ponta gasta e torta, traço irregular.',{size:15,tip:'gasto',space:9,flow:72,grain:24,aj:22,min:60,pr:30}]]);
+put('Lápis','Lapiseiras',[
+['Lapiseira 0.3','mina #3a7267 1','A mais fina, para detalhe miúdo.',{size:2,flow:86,grain:12,pr:10,stab:35}],
+['Lapiseira','mina #4a2413 1.5','Linha constante de 0,5 mm.'],
+['Lapiseira 0.9','mina #c4501f 2.4','Mina grossa, boa para escrever.',{size:7,hard:90,flow:84,grain:20,pr:12,space:9,stab:25}],
+['Porta-minas 2 mm','mina #2f3e6b 3.6','De desenho técnico, aponta como lápis.',gf({size:10,flow:74,grain:24,pr:30})],
+['Porta-minas 5.6 mm','mina #1f1f22 6','Mina de artista, larga e cremosa.',gf({size:34,flow:54,grain:30,space:5,round:72})]]);
+put('Lápis','Grafite de ateliê',[
+['Grafite deitado','lapis #5a5a60 #3d3d40 6','O lateral da mina, para sombrear grande.'],
+['Grafite sem madeira','bastao #55555b 5','Mina inteira, da ponta ao lado.',gf({size:46,flow:40,grain:42,space:5,round:52,angle:35,aj:12})],
+['Bloco de grafite','bastao #4a4a50 8','Lado do bloco, cobre fundo.',{size:140,tip:'cera',round:26,follow:1,angle:90,space:3,flow:22,grain:52,gtype:'tela'}],
+['Grafite líquido','frasco #55555b','Grafite que se pinta e seca granulado.',{size:34,tip:'halo',space:9,flow:34,edge:30,aj:100,grain:26,gtype:'ruido',pr:60,blend:'multiply'}],
+['Pó de grafite','frasco #8b8b90','Névoa cinza para meio-tom.',{size:150,tip:'nuvem',space:10,flow:15,grain:30,gtype:'ruido',aj:100,scat:16}],
+['Rascunho duplo','lapis #4c7fb0 #4b4b4e 5','Vários riscos juntos.'],
+['Duas minas','lapis #7a3bd1 #4b4b4e 6','Duas linhas paralelas de uma vez.',{size:22,tip:'dupla',follow:1,angle:90,space:4,flow:72,grain:34}],
+['Rabisco nervoso','lapis #e8a92a #4b4b4e 4','Riscos que se cruzam em volta do traço.',{size:34,fx:'Rabisco',grain:16,stab:25}]]);
+put('Lápis','Carvão, carbono e terra',[
+['Lápis carbono','lapis #17171a #0b0b0d 5','Preto profundo e liso, solta pouco pó.',{size:13,tip:'cera',space:6,flow:86,grain:12,aj:100,min:35,pr:55,tin:6,tout:10}],
+['Lápis carvão','lapis #26262a #18181a 7','Pó solto, escuro e quebradiço.',{size:22,tip:'carvao',space:6,flow:72,grain:30,aj:100,min:40,pr:55}],
+['Lápis sanguínea','lapis #8a3d22 #a3492a 6','Terra vermelha dos estudos de retrato.',{size:19,tip:'giz',space:6,flow:58,grain:30,aj:100,lj:7,min:40,pr:50}],
+['Lápis sépia','lapis #5b3a22 #4a2c18 6','Terra escura e oleosa.',{size:15,tip:'cera',space:6,flow:66,grain:24,aj:100,lj:5,min:40,pr:50}],
+['Lápis de realce','lapis #f3ead8 #ffffff 6','Clareia o que está embaixo, como lápis branco.',{size:16,tip:'giz',space:6,flow:52,grain:24,aj:100,blend:'screen',min:40}],
+['Lápis pastel','lapis #d98f8f #f0b7b0 7','Pastel seco dentro da madeira.',{size:28,tip:'giz',space:5,flow:46,grain:22,aj:100,lj:9,min:50}]]);
+put('Lápis','Coloridos',[
+['Lápis de cor','lapis #3a86c8 #3a86c8 5','Cera macia que deixa o papel aparecer.'],
+['Lápis de cor duro','lapis #2fa06a #2fa06a 4','Ponta firme para contorno colorido.',{size:7,tip:'grafite',space:9,flow:62,grain:42,gtype:'tela',aj:100,lj:6,min:50}],
+['Lápis de cor a óleo','lapis #d9482b #d9482b 6','Cremoso, cobre quase tudo.',{size:20,tip:'cera',space:5,flow:82,grain:9,aj:100,lj:8,min:55}],
+['Lápis de cor em camadas','lapis #8a63c9 #8a63c9 5','Transparente: cada passada escurece.',{size:24,tip:'grafite',space:6,flow:42,grain:32,aj:100,op:46,blend:'multiply'}],
+['Lápis aquarelável','lapis #2c8fa8 #2c8fa8 6','Risca seco e já puxa para aquarela.'],
+['Lápis azul de esboço','lapis #5aa9e0 #5aa9e0 4','Azul claro de rascunho.'],
+['Lápis bicolor','lapis #c22f2f #2b57b5 6','Passa de uma cor para a outra no traço.',{size:14,tip:'grafite',space:6,flow:74,grain:24,aj:100,grad:62}],
+['Lápis arco-íris','lapis #f0b429 #d9482b 7','A mina muda de cor enquanto risca.',{size:19,tip:'cera',space:5,flow:80,grain:16,aj:100,hue:58}],
+['Lápis metálico','lapis #b9a26a #d8c58f 5','Grãos que brilham em claro e escuro.',{size:15,tip:'mineral',space:7,flow:86,aj:100,lj:46}],
+['Lápis neon','lapis #7dff5a #7dff5a 5','Cor acesa que soma luz.',{size:16,tip:'cera',space:5,flow:74,grain:14,aj:100,blend:'screen',lj:14}],
+['Jumbo infantil','lapis #ff8a1f #ff8a1f 8','Grosso, redondo e alegre.',{size:42,tip:'cera',space:6,flow:78,grain:24,aj:100,lj:10,min:75,pr:20}]]);
+put('Lápis','De ofício',[
+['Lápis de carpinteiro','carp #c4501f #45454a','Mina chata: fino de um lado, largo do outro.',{size:30,tip:'quadrada',round:22,angle:20,space:4,flow:58,grain:36,pr:20}],
+['Dermatográfico','lapis #20242c #1a1a1d 7','Cera que risca vidro, metal e plástico.',{size:24,tip:'cera',space:7,flow:92,grain:6,aj:100,min:70,pr:25}],
+['Lápis litográfico','bastao #232326 5','Cera gorda sobre pedra, grão marcado.',{size:26,tip:'cera',space:6,flow:78,grain:56,gtype:'pedra',aj:100}],
+['Lápis copiativo','lapis #5b2f86 #5b2f86 5','Solta corante com a umidade da mão.',{size:10,hard:86,flow:62,space:8,edge:46,grain:20,blend:'multiply'}],
+['Lápis estenográfico','lapis #2f3e6b #4b4b4e 4','Feito para correr: afina com a velocidade.',{size:7,flow:80,grain:20,sp:62,min:20,tin:6,tout:22,stab:30}]]);
+
+put('Canetas','Ponta de feltro fina',[
+['Fineliner 0.05','fine #1f1f22 agulha','Um fio. Para textura e detalhe.',{size:2,pr:0,stab:40}],
+['Fina para detalhes','fine #1f1f22 agulha','Linha fina com leve pressão.'],
+['Fineliner 0.3','fine #33506b agulha','Contorno delicado.',{size:4,pr:0,stab:35}],
+['Fineliner 0.5','fine #33506b agulha','Contorno padrão de ilustração.',{size:6,pr:5,stab:30}],
+['Fineliner 1.0','fine #7a2e1c feltro','Contorno forte e regular.',{size:13,pr:5,stab:30}],
+['Caneta de feltro','fine #3a7267 feltro','Feltro que solta mais tinta na pausa.',{size:16,tip:'feltro',space:5,flow:58,aj:100,pr:12,edge:14,vf:34}],
+['Caneta técnica','fine #1f1f22 agulha','Tubo de metal, espessura exata.'],
+['Caneta de pontinhos','fine #1f1f22 agulha','Pontilhismo automático em volta do traço.',{size:4,space:190,count:3,scat:300,sj:45,pr:0}]]);
+put('Canetas','Esfero e gel',[
+['Esferográfica','esfero #2b57b5 bola','Falha e acumula como a real.'],
+['Esfero grossa','esfero #1f1f22 bola','Ponta 1.6, escorrega e falha um pouco.',{size:10,hard:92,flow:80,space:9,fj:30,grain:12,gtype:'ruido',pr:20}],
+['Caneta gel','esfero #7a3bd1 bola','Lisa e cheia.'],
+['Gel clara','esfero #f3ead8 bola','Clareia por cima de cor escura.',{size:8,hard:94,flow:94,space:6,blend:'screen',pr:10,stab:25}],
+['Caneta apagável','esfero #5aa9e0 bola','Tinta mais fraca, um pouco lavada.',{size:8,hard:80,flow:46,space:9,fj:20,pr:15,op:78}],
+['Rollerball','esfero #1f1f22 bola','Tinta líquida, molha mais.'],
+['Caneta falhando','esfero #b5342b bola','Quase sem tinta.'],
+['Caneta arco-íris','esfero #f0b429 bola','Muda de cor sozinha.',{size:9,hard:95,space:5,hue:70,pr:10,stab:30}],
+['Caneta tremida','esfero #2fa06a bola','Linha viva, que engrossa e afina sem aviso.',{size:9,sj:62,space:16,flow:96,hard:96,scat:9}]]);
+put('Canetas','Tinteiro',[
+['Tinteiro','tint #20334f fino','Clareia quando a mão corre.'],
+['Tinteiro agulha','tint #4a2413 fino','Extremamente fina e reta.',{size:3,pr:8,stab:45,vf:20,hard:94,flow:92}],
+['Tinteiro larga','tint #6d1f14 redondo','Traço gordo com sombreado de tinta.',{size:22,hard:93,flow:42,space:6,vf:58,edge:26,stab:35,min:60}],
+['Tinteiro flexível','tint #c4501f fino','Abre com a pressão e na descida.',{size:20,dirw:72,pr:70,sp:36,tin:10,tout:16,min:8,stab:50}],
+['Tinteiro stub','tint #2f6a52 stub','Largo ao descer, fino de lado, cantos macios.',{size:22,round:34,angle:0,space:2,flow:80,hard:90,pr:0,stab:40}],
+['Tinteiro itálica','tint #20334f stub','Corte vivo: contraste forte de grosso e fino.',{size:28,tip:'quadrada',round:10,angle:0,space:1.5,pr:0,stab:42}],
+['Tinteiro oblíqua','tint #7a3bd1 obliquo','Corte inclinado para quem gira a mão.',{size:24,tip:'quadrada',round:14,angle:345,space:1.5,pr:0,stab:42}],
+['Tinteiro arquiteto','tint #1f1f22 arq','Ao contrário da stub: fino descendo, largo de lado.',{size:20,tip:'quadrada',round:16,angle:90,space:1.5,pr:0,stab:40}],
+['Tinteiro fude','tint #8a3d22 fude','Bico dobrado, imita pincel.',{size:34,dirw:58,sp:44,pr:60,tin:10,tout:28,min:10,round:74,angle:40,space:3,hard:96,stab:40}],
+['Tinteiro zoom','tint #3a7267 redondo','A espessura segue a velocidade da mão.',{size:32,sp:92,pr:20,min:14,tin:4,tout:6,stab:38}]]);
+put('Canetas','Bico de pena',[
+['Caneta pena','pena #7a4a26 ponta','Afina nas pontas com elegância.'],
+['Caneta G mangá','pena #c4501f ponta','Contraste alto de mangá.'],
+['Bico Maru','pena #1f1f22 corvo','Minúsculo e nervoso.'],
+['Bico Colher','pena #2f6a52 redondo','Estável, quase uniforme.'],
+['Bico de corvo','pena #1f1f22 corvo','Tubinho de aço, do fio ao traço médio.',{size:12,pr:100,sp:46,tin:14,tout:30,min:0,stab:42}],
+['Copperplate','pena #7a4a26 ponta','Fina subindo, grossa descendo.'],
+['Bico quadrado','pena #4a2413 quadrado','Letra de cartaz com cantos retos.',{size:26,tip:'quadrada',space:3,pr:0,stab:45}],
+['Bico redondo','pena #4a2413 redondo','Linha de largura igual, pontas redondas.',{size:26,pr:0,stab:45}],
+['Bico oval','pena #4a2413 oval','Contraste suave, sem canto.',{size:34,round:48,angle:0,space:2.5,hard:97,pr:0,stab:42}],
+['Bico pôster','pena #7a2e1c chato','Muito largo, para título.',{size:74,tip:'quadrada',round:15,angle:330,space:1,pr:0,stab:42,dry:12}],
+['Bico duplo','pena #7a4a26 duplo','Uma linha grossa e outra fina.'],
+['Pena musical','pena #20334f tres','Três dentes: linha tripla com luz no meio.',{size:30,tip:'tres',follow:1,angle:90,space:2.5,flow:96,tin:4,tout:6,min:55,stab:42}],
+['Pauta de cinco linhas','pena #b08a3e cinco','Risca uma pauta inteira de música.',{size:120,tip:'cinco',follow:1,angle:90,space:1,flow:96,pr:0,stab:70}]]);
+put('Canetas','Caligrafia e história',[
+['Caligrafia chata','marc #1f1f22 cunha','Ângulo fixo para itálico.'],
+['Caligrafia gótica','pena #1f1f22 chato','Corte largo para letra gótica.'],
+['Pena de ganso','ganso #f3ead8','Corte a mão, borda viva e tinta que acaba.',{size:24,tip:'lingua',round:26,angle:38,space:1.5,flow:92,sp:30,dry:22,grain:8,tin:6,tout:10,min:40,stab:38}],
+['Cálamo de bambu','bambu #c9a055','Seco e rústico.'],
+['Cola pen','pena #c0483a dobrado','Lâmina de lata: riscos rasgados.',{size:62,tip:'talho',round:9,angle:52,space:1,flow:92,dry:36,sp:20,stab:20}],
+['Caneta dobrada','pena #b08a3e dobrado','Folha de metal dobrada, fino e largo no mesmo gesto.',{size:58,tip:'lamina',round:22,angle:62,space:1.2,dirw:64,sp:50,min:6,tin:8,tout:18,stab:25}],
+['Caneta paralela bicolor','tint #2c8fa8 stub','Mistura as duas cores do seletor na largura.',{size:46,tip:'duas',round:16,angle:318,space:1.2,flow:94,pr:0,stab:42}],
+['Caneta de vidro','vidro #8fc6d8','Um mergulho e muita linha.'],
+['Tira-linhas','pena #8b8b90 duplo','Régua e respingo.'],
+['Tinta que sangra','frasco #20334f','A linha se espalha nas fibras do papel.',{size:22,tip:'sangra',space:9,flow:50,aj:100,sj:26,edge:24,stab:20,blend:'multiply'}]]);
+put('Canetas','Caneta pincel',[
+['Pincel de tinta','fine #1f1f22 pincel','Do fio ao traço cheio.'],
+['Nanquim','fine #1f1f22 pincel','Engrossa quando a mão vai devagar.'],
+['Caneta suave','fine #8a63c9 feltro','Borda macia.'],
+['Brush pen firme','fine #c4501f pincel','Ponta curta de feltro, fácil de controlar.',{size:20,pr:80,dirw:46,min:24,tin:8,tout:14,stab:45,hard:97,space:4}],
+['Brush pen macia','fine #e27ba0 pincel','Ponta longa que abre muito.',{size:52,pr:100,sp:46,dirw:34,min:4,tin:16,tout:30,stab:40}],
+['Brush pen seca','fine #4a2413 pincel','Cerdas abertas e falhas de tinta.',{size:50,tip:'aberto',round:40,follow:1,angle:90,space:2,flow:88,tin:12,tout:34,min:10,sp:36,dry:46}],
+['Degradê','marc #2c8fa8 pincel','Vai da primeira à segunda cor.'],
+['Glitter','esfero #e27ba0 bola','Purpurina em gel.'],
+['Metálica','fine #b9a26a feltro','Brilho de tinta metálica.']]);
+
+put('Marcadores','Marca-texto e álcool',[
+['Marca-texto','marc #ffd91f cunha','Transparente, em cunha.'],
+['Marca-texto pastel','marc #b7e0c0 cunha','Mais claro e com sobra de tinta nas pontas.',{size:56,tip:'feltro',round:36,angle:8,space:2,flow:36,op:44,edge:22,blend:'multiply',pr:0,stab:45}],
+['Marcador de álcool','marc #d9482b cunha','Camadas lisas que somam.'],
+['Álcool ponta pincel','marc #8a63c9 pincel','Flexível, sem marca de feltro.',{size:58,hard:94,flow:58,space:4,op:66,blend:'multiply',pr:90,tin:14,tout:26,min:12,edge:10}],
+['Álcool degradê','marc #2c8fa8 pincel','Mistura as duas cores do seletor.',{size:60,hard:88,flow:44,space:4,op:78,grad:44,blend:'multiply',pr:20}],
+['Marcador de aquarela','marc #5aa9e0 pincel','Corante à base de água, borda escura.',{size:46,tip:'aguada',space:4,flow:34,op:72,edge:44,aj:100,blend:'multiply',pr:60,tin:10,tout:16,min:25}]]);
+put('Marcadores','Uso geral',[
+['Marcador permanente','marc #1f1f22 bala','Opaco e redondo.'],
+['Canetinha','marc #2fa06a bala','Escolar, com borda marcada.'],
+['Retroprojetor','fine #b5342b feltro','Filme transparente.'],
+['Ponta chanfrada','marc #1f1f22 cunha','Letra de cartaz, corte inclinado.',{size:48,tip:'quadrada',round:30,angle:40,space:2,pr:0,stab:35}],
+['Quadro branco','marc #3a86c8 bala','Tinta que escorrega e deixa falhas claras.',{size:28,tip:'fibra',follow:1,angle:90,space:4,flow:52,pr:0,vf:40,edge:10}],
+['Industrial','marc #b5342b largo','Ponta enorme de feltro para caixa e madeira.',{size:92,tip:'feltro',round:62,follow:1,space:3,flow:76,grain:16,dry:10,pr:0}],
+['Marcador seco','marc #7a4a26 bala','No fim da vida.']]);
+put('Marcadores','Tinta e rua',[
+['Marcador acrílico','marc #f0b429 bala','Tinta opaca de caneta-tinta.',{size:32,tip:'feltro',space:5,flow:96,aj:100,pr:0,edge:8,lj:4}],
+['Acrílico ponta fina','fine #f0b429 feltro','Opaca, para detalhe por cima.',{size:9,hard:96,flow:97,space:5,pr:5,stab:30}],
+['Giz líquido','marc #f3ead8 bala','Lousa de cafeteria: opaco com poeira.',{size:30,tip:'giz',space:4,flow:72,grain:10,aj:100,pr:0,lj:5}],
+['Tinta escorrendo','marc #1f1f22 largo','Tubo que aperta e pinga.',{size:54,fx:'Escorrido',stab:25}],
+['Cabeça larga','marc #7a3bd1 largo','Faixa de cinco dedos, cobre rápido.',{size:170,tip:'trincha',round:16,follow:1,angle:90,space:1.5,flow:82,dry:12,pr:0}],
+['Marcador de tecido','marc #e27ba0 bala','Entra na trama do pano.',{size:36,tip:'trapo',space:7,flow:66,aj:20,grain:30,gtype:'tela',blend:'multiply',pr:0}],
+['Marcador cromado','marc #c9ced6 bala','Metal escovado em claro e escuro.',{size:34,fx:'Metálica',stab:30}]]);
+
+put('Pincéis','Redondos e de linha',[
+['Redondo macio','pincel redondo 13 4.5 #d9a066 #3a7267','Borda suave, do uso geral.'],
+['Redondo duro','pincel redondo 12 4.5 #f1e6cf #c4501f','Contorno limpo.'],
+['Redondo de cerda','pincel bola 11 5 #e8d9b5 #7a4a26','Porco firme, sulcos na tinta grossa.',{size:58,tip:'farpas',space:3,flow:84,aj:12,lj:16,pr:40,min:40,tin:6,tout:10}],
+['Detalhe 000','pincel redondo 6 1.8 #8a4b22 #1f1f22','O menor de todos, para brilho de olho.',{size:4,pr:70,tin:8,tout:16,min:10,stab:38}],
+['Spotter','pincel redondo 5 2.6 #8a4b22 #20334f','Curtinho e pontudo, para retoque.',{size:12,pr:90,tin:16,tout:20,min:4,stab:30}],
+['Filete','pincel liner 16 1.8 #8a4b22 #b5342b','Linha longa constante.'],
+['Rigger','pincel liner 22 1.8 #8a4b22 #20334f','Cerda comprida: galho e cordame.'],
+['Script','pincel liner 24 2.4 #6d3a1c #7a3bd1','Mais longo que o liner, para arabesco.',{size:14,tin:22,tout:70,min:2,pr:80,dirw:40,stab:74}],
+['Outliner','pincel chato 22 2.2 #8a4b22 #2f6a52','Longo de ponta quadrada: começa e termina reto.',{size:13,tip:'quadrada',round:62,follow:1,angle:90,space:4,flow:97,pr:10,stab:66}],
+['Quill','pincel gota 14 5.5 #5b3a22 #f0b429','Esquilo amarrado: muita água, ponta de agulha.',{size:92,tip:'aguada',space:3.5,flow:28,op:86,edge:22,aj:100,tin:18,tout:26,min:3,pr:100,sp:28,blend:'multiply'}]]);
+put('Pincéis','Chatos',[
+['Chato','pincel chato 13 6 #d9a066 #3a7267','Faixa cheia.'],
+['Chato curto','pincel chato 7 6 #e8d9b5 #b5342b','Bright: pinceladas curtas de tinta grossa.',{size:62,tip:'talho',round:46,follow:1,angle:90,space:4,flow:88,lj:14,dry:18,tin:3}],
+['Uma pincelada','pincel chato 18 7 #d9a066 #20334f','One stroke: letra inteira num gesto.',{size:96,tip:'lingua',round:14,follow:1,angle:90,space:1.2,flow:90,pr:0,stab:34}],
+['Chanfrado','pincel angular 13 6 #d9a066 #7a3bd1','Corte inclinado: quina e cobertura.'],
+['Língua de gato','pincel lingua 13 5.5 #d9a066 #2f6a52','Ponta arredondada.'],
+['Egberto','pincel lingua 22 5 #e8d9b5 #7a4a26','Língua de gato bem comprida, traço solto.',{size:70,tip:'lingua',round:50,follow:1,angle:90,space:1.6,flow:58,lj:12,tin:14,tout:22,min:22,dry:16,pr:60}],
+['Lavagem oval','pincel lingua 14 8.5 #5b3a22 #5aa9e0','Área grande com borda macia.',{size:180,tip:'lingua',round:54,follow:1,angle:90,space:2.5,flow:20,op:74,edge:18,blend:'multiply'}],
+['Adaga','pincel adaga 17 5 #8a4b22 #c4501f','Do fio à folha.'],
+['Espada','pincel adaga 24 6.5 #8a4b22 #1f1f22','Adaga longa: capim e fita num só gesto.',{size:120,tip:'lamina',round:20,angle:300,space:1,flow:94,tin:20,tout:30,min:12,pr:70,dirw:30}],
+['Pente','pincel pente 13 6.5 #8a4b22 #2f6a52','Dentes separados.'],
+['Filbert pente','pincel pente 15 5 #c98a3a #e27ba0','Pelos ralos em ponta redonda: pelagem.',{size:74,tip:'farpas',round:36,follow:1,angle:90,space:1.8,flow:52,tin:20,tout:42,min:22,lj:22,pr:40}],
+['Pincel gasto','pincel gasto 11 6 #c9b48a #7a4a26','Cerda aberta pelo uso.'],
+['Duas cores','pincel chato 13 6 #c4501f #f0b429','Uma cor em cada canto.']]);
+put('Pincéis','Leque e mistura',[
+['Leque','pincel leque 14 9 #d9a066 #3a7267','Cerdas abertas.'],
+['Leque duro','pincel leque 12 9.5 #e8d9b5 #7a2e1c','Riscos separados: capim e casca.',{size:150,tip:'farpas',round:14,follow:1,angle:90,space:2,flow:62,fj:30,lj:26,tin:4,tout:22,min:40}],
+['Esfumador','pincel mop 11 7 #3a2a20 #1f1f22','Mistura sem marca.'],
+['Texugo','pincel mop 14 8.5 #a99a86 #7a4a26','Badger: acaricia a tinta e apaga a pincelada.',{size:170,tip:'penugem',space:7,flow:24,aj:100,sj:14,grain:8,gtype:'ruido'}],
+['Mop','pincel mop 14 7.5 #5b3a22 #5aa9e0','Bola de pelo cheia de água.'],
+['Pena de galinha','ganso #d8b98a','Penugem solta e imprevisível.',{size:88,tip:'penugem',space:9,flow:80,aj:60,sj:46,scat:22,tin:8,tout:20,min:30,lj:14}]]);
+put('Pincéis','Orientais',[
+['Bambu sumi-ê','oriental 14 4.5 #3a2a20','Tinta que seca no gesto.'],
+['Pelo de doninha','oriental 12 3.4 #a8602c','Langhao: firme, osso no traço.',{size:44,pr:100,sp:56,tin:12,tout:48,min:4,hard:97,stab:34,dirw:18,space:3}],
+['Pelo de cabra','oriental 16 6 #f1e6cf','Yanghao: macio, molhado e largo.',{size:104,tip:'aguada',space:2.5,flow:48,aj:16,pr:100,sp:62,tin:16,tout:24,min:6,edge:16,op:92}],
+['Pelo misto','oriental 14 4.8 #c98a3a','Jianhao: miolo firme e capa macia.',{size:70,tip:'cerdas',space:2,flow:72,pr:100,sp:58,tin:16,tout:48,min:5,dry:26,stab:32}],
+['Menso','oriental 11 1.7 #6d3a1c','Fio longo para cabelo e rosto.',{size:7,pr:100,tin:26,tout:80,min:0,sp:30,stab:60}],
+['Grande kaishu','oriental 18 7.5 #f1e6cf','Caractere grande com miolo falhado.',{size:190,tip:'cerdas',space:1.6,flow:66,pr:100,sp:66,tin:8,tout:20,min:10,dry:58}],
+['Hakeme','trincha #c9a055 #e8d9b5 reto','Palha amarrada: listras secas.',{size:150,tip:'aberto',round:12,follow:1,angle:90,space:1.2,flow:80,dry:30,lj:8,pr:20}],
+['Renpitsu','trincha #c9a055 #f1e6cf dentes','Vários pincéis lado a lado.',{size:190,tip:'buques',round:14,follow:1,angle:90,space:1.6,flow:36,op:90,edge:12,pr:30,tout:16,min:60}],
+['Hake','trincha #c9a055 #f1e6cf reto','Pelo de cabra largo e fino.'],
+['Folha de bambu','oriental 13 5 #3a2a20','Cada toque vira uma folha.',{size:66,tip:'lamina',round:24,follow:1,space:64,flow:92,aj:14,sj:46,scat:40,lj:16}]]);
+put('Pincéis','Largos e de parede',[
+['Trincha','trincha #c4501f #3a2a20 reto','Largura e cobertura.'],
+['Broxa','trincha #f0b429 #e8d9b5 reto','Parede inteira.'],
+['Spalter','trincha #2f6a52 #f1e6cf fino','Largo e baixo: verniz sem marca.',{size:220,tip:'lingua',round:12,follow:1,angle:90,space:1,flow:16,op:88,pr:0}],
+['Arrastador','trincha #7a4a26 #3a2a20 longo','Dragger: listras finas no esmalte.',{size:180,tip:'farpas',round:18,follow:1,angle:90,space:1.2,flow:40,lj:12,pr:0,dry:8}],
+['Açoitador','trincha #7a4a26 #5b3a22 longo','Flogger: batidas curtas que imitam poro de madeira.',{size:120,tip:'farpas',follow:1,angle:90,space:26,flow:46,sj:20,scat:14,lj:14}],
+['Veio de madeira','trincha #a8602c #7a4a26 dentes','Balança e desenha o veio.',{size:150,tip:'madeira',round:46,follow:1,angle:90,space:2,flow:26,lj:8,pr:0}],
+['Rolo de espuma','rolo #f0b429','Bolhinhas de espuma.'],
+['Rolo de lã','rolo #f1e6cf','Casca de laranja de parede.',{size:170,tip:'mineral',space:7,flow:44,aj:100,scat:8,grain:14}]]);
+put('Pincéis','Textura e batida',[
+['Pituá','pincel bola 9 6.5 #e8d9b5 #c4501f','Bate e texturiza.'],
+['Estêncil','pincel bola 8 6 #e8d9b5 #1f1f22','Batida densa.'],
+['Pata de veado','pincel veado 10 5 #7a4a26 #2f6a52','Folhagem e pelo.'],
+['Pontilhador','pincel bola 10 8 #3a2a20 #7a3bd1','Escova plana: véu de pontinhos.',{size:130,tip:'pontos',space:22,flow:70,aj:100,sj:18,scat:18,lj:12}],
+['Escova de respingo','escova #3a86c8','Dedo na escova: chuvisco de tinta.',{size:200,tip:'respingo',space:46,flow:88,aj:100,sj:55,scat:70,fj:20}],
+['Fios de cabelo','pincel liner 18 3 #6d3a1c #e27ba0','Mecha de vinte fios.'],
+['Pele de animal','pincel gasto 13 5 #a8602c #20334f','Pelos curtos que seguem a mão.',{size:52,tip:'tufo',follow:1,angle:90,space:13,flow:80,sj:36,scat:36,lj:32,aj:9}],
+['Têmpera','pincel redondo 11 2.6 #8a4b22 #b5342b','Hachura de pinceladinhas.']]);
+put('Pincéis','Espátulas e tinta grossa',[
+['Óleo cheio','pincel chato 12 6.5 #e8d9b5 #7a2e1c','Tinta cremosa.'],
+['Óleo com relevo','pincel lingua 13 6.5 #e8d9b5 #2f6a52','Sulcos claros e escuros.'],
+['Impasto','faca #8b8b90 gota','Montes de tinta com luz e sombra.',{size:96,tip:'talho',round:58,follow:1,angle:90,space:7,flow:92,lj:44,sj:10,aj:3,tin:3,rel:70}],
+['Espátula','faca #8b8b90 reta','Lâmina longa.'],
+['Espátula fina','faca #8b8b90 fina','O fio da lâmina: mastros e galhos.',{size:120,tip:'talho',round:3,angle:350,space:1,flow:94,lj:22,dry:20,pr:0}],
+['Raspador de pontas','faca #3a7267 dentes','Color shaper de borracha: abre sulcos.',{size:90,tip:'buques',round:20,follow:1,angle:90,space:1.2,flow:90,lj:20,pr:10}],
+['Cerda seca','pincel gasto 12 6.5 #e8d9b5 #7a4a26','Arrasto falhado.'],
+['Acrílico','pincel chato 12 5.5 #f1e6cf #5aa9e0','Cobre e seca liso.'],
+['Guache','pincel redondo 12 5 #d9a066 #e27ba0','Fosco e opaco.'],
+['Veladura','pincel lingua 12 7 #d9a066 #8a63c9','Véu transparente.'],
+['Escorrido','frasco #c4501f','Pinga ao pintar.']]);
+put('Pincéis','Sem pincel',[
+['Esponja','esponja #f0b429','Batida porosa.'],
+['Esponja marinha','esponja #d9a066','Buracos grandes e irregulares.',{size:170,tip:'esponja',space:44,flow:70,aj:100,sj:36,scat:20,lj:14}],
+['Pano torcido','pano #d8c7ae','Rag rolling: trama e dobras.',{size:160,tip:'trapo',space:38,flow:60,aj:100,sj:24,lj:16}],
+['Papel amassado','pano #f3ead8','Vincos finos batidos na tinta.',{size:180,tip:'papelao',space:40,flow:86,aj:100,sj:20,lj:10}],
+['Filme plástico','pano #cfe3ea','Teia angulosa sobre a tinta molhada.',{size:210,tip:'filme',space:44,flow:62,aj:100,sj:16}],
+['Pintura a dedo','dedo #e0a57c','Rastro da digital.']]);
+
+put('Aquarela','Aguadas',[
+['Aquarela básica','pincel redondo 13 5 #8a4b22 #20334f','Borda escura e centro claro.'],
+['Aquarela lavada','pincel mop 14 8 #5b3a22 #5aa9e0','Fundo grande e leve.'],
+['Aguada em degradê','pincel chato 14 8 #d9a066 #2c8fa8','Da primeira para a segunda cor.',{size:150,tip:'aguada',space:4,flow:22,op:72,edge:20,aj:100,grad:28,blend:'multiply'}],
+['Primeira camada','pincel mop 14 8.5 #5b3a22 #b7e0c0','Quase água, tom de fundo.',{size:240,tip:'aguada',space:5,flow:10,op:42,edge:12,aj:100,blend:'multiply'}],
+['Molhado no molhado','pincel gota 13 6 #5b3a22 #3a86c8','Espalha sem borda.']]);
+put('Aquarela','Detalhe e borda',[
+['Aquarela de detalhe','pincel redondo 9 2.4 #8a4b22 #b5342b','Folhinhas e contorno.'],
+['Borda seca','pincel redondo 13 5 #8a4b22 #7a4a26','Contorno forte de poça que secou.',{size:84,tip:'halo',space:26,flow:62,op:74,aj:100,sj:18,edge:36,blend:'multiply'}],
+['Pincel seco de aquarela','pincel gasto 12 5.5 #8a4b22 #c4501f','Raspa no grão: brilho de água.',{size:86,tip:'aberto',round:36,follow:1,angle:90,space:2.5,flow:46,grain:44,dry:34,op:82,blend:'multiply'}],
+['Pincel d’água','fine #cfe3ea pincel','Reservatório no cabo, fluxo macio.',{size:40,tip:'aguada',space:4,flow:26,op:70,edge:26,aj:100,pr:90,tin:16,tout:26,min:10,blend:'multiply'}],
+['Pétala molhada','pincel gota 13 5 #5b3a22 #e27ba0','Cada toque é uma pétala transparente.',{size:80,tip:'lingua',round:52,follow:1,space:58,flow:46,op:78,edge:42,aj:18,sj:26,cj:7,blend:'multiply'}]]);
+put('Aquarela','Pigmento e acaso',[
+['Aquarela granulada','pincel redondo 13 5 #8a4b22 #8a63c9','Pigmento que decanta.'],
+['Mineral azul','frasco #2b57b5','Pigmento pesado, grãos separados.',{size:120,tip:'mineral',space:7,flow:28,op:78,aj:100,lj:22,edge:18,blend:'multiply'}],
+['Sal grosso','frasco #f3ead8','Cristais abrindo na tinta: use uma cor clara.',{size:150,tip:'sal',space:60,flow:88,aj:100,sj:40,scat:40,blend:'screen'}],
+['Couve-flor','frasco #5aa9e0','Gota de água que empurra o pigmento.',{size:170,tip:'halo',space:72,flow:52,op:66,aj:100,sj:46,scat:46,edge:26,blend:'multiply'}],
+['Mancha de tinta','frasco #1f1f22','Borrão solto.'],
+['Nanquim aguado','oriental 14 5 #3a2a20','Cinzas de tinta com água.'],
+['Aquarela arco-íris','pincel redondo 13 5 #8a4b22 #f0b429','As cores se encontram no caminho.',{size:90,tip:'aguada',space:5,flow:30,op:72,edge:36,aj:100,hue:34,blend:'multiply'}]]);
+
+put('Giz e carvão','Giz',[
+['Giz de lousa','bastao #f3ead8 5','Pó grosso.'],
+['Giz de alfaiate','bastao #5aa9e0 8','Fatia fina: linha seca que falha.',{size:34,tip:'giz',round:18,angle:35,space:5,flow:70,grain:40,gtype:'tela'}],
+['Giz deitado','bastao #f3ead8 6','O lado do giz.'],
+['Giz na calçada','bastao #e27ba0 8','Cimento áspero.'],
+['Giz de cera','bastao #d9482b 5 papel','Cera de escola.'],
+['Giz de cera gasto','bastao #2fa06a 7 papel','Ponta redonda e pressão de criança.',{size:46,tip:'cera',space:7,flow:88,grain:46,gtype:'papel',aj:100,sj:14,lj:12,pr:20}],
+['Giz bicolor','bastao #f0b429 7','Dois tons no mesmo bastão.',{size:58,tip:'giz',space:5,flow:46,grain:26,aj:100,grad:48}]]);
+put('Giz e carvão','Pastel',[
+['Giz pastel seco','bastao #d98f8f 6','Aveludado.'],
+['Pastel macio','bastao #e8a0b8 7','Quase manteiga, cobre o papel.',{size:78,tip:'giz',space:4,flow:58,grain:12,aj:100,lj:10}],
+['Pastel duro','bastao #8a63c9 5','Quadrado e firme, para contorno.',{size:22,tip:'quadrada',round:62,angle:25,space:5,flow:60,grain:42,lj:8}],
+['Pastel na esponja','esponja #e27ba0','Pó de pastel esfregado, sem risco.',{size:130,tip:'nuvem',space:7,flow:28,aj:100,grain:14,gtype:'papel'}],
+['Pastel oleoso','bastao #c4501f 7 papel','Gordo e irregular.'],
+['Pastel raspado','bastao #20334f 8 papel','Camada raspada com a unha, riscos abertos.',{size:84,tip:'farpas',follow:1,angle:90,space:4,flow:82,lj:20,grain:14}]]);
+put('Giz e carvão','Carvão',[
+['Carvão em bastão','bastao #232326 5','Escuro e poeirento.'],
+['Carvão de salgueiro','bastao #3a3a3e 4','Leve, sai com um sopro.',{size:28,tip:'carvao',space:7,flow:36,grain:42,aj:100,min:50,po:50}],
+['Carvão de parreira','bastao #55504a 3','Fino e cinzento, para o primeiro esboço.',{size:12,tip:'grafite',space:9,flow:46,grain:38,aj:100,min:45,tin:6,tout:10}],
+['Carvão prensado','bastao #101012 6','Preto pesado.'],
+['Carvão esfumado','esfuminho #d8c7ae','Névoa escura.'],
+['Pó de carvão','frasco #232326','Grão solto que cai em volta.',{size:150,tip:'mineral',space:16,flow:34,aj:100,sj:30,scat:36}],
+['Conté','bastao #8a3d22 6','Quadrado e terroso.'],
+['Sanguínea em bastão','bastao #a3492a 7','Lado largo da sanguínea, para volume.',{size:96,tip:'giz',round:34,angle:30,space:4,flow:34,grain:38,lj:8}],
+['Borracha limpa-tipos em pó','pano #b9b4aa','Marca clara batida no carvão: use uma cor clara.',{size:70,tip:'batida',space:34,flow:50,aj:100,sj:26,blend:'screen'}]]);
+Object.entries({'Esfuminho de papel':'esfuminho #d8c7ae','Esfuminho grosso':'esfuminho #cdb796 8','Ponta fina':'esfuminho #e6d8c0 3','Tortillon chanfrado':'esfuminho #c9b48a 6','Dedo':'dedo #e0a57c','Algodão':'pano #ffffff','Lenço de papel':'pano #f3ead8','Camurça':'pano #d9a066','Pincel seco limpo':'pincel gasto 12 6 #e8d9b5 #7a4a26','Pincel leque':'pincel leque 14 9 #d9a066 #3a7267','Pincel molhado':'pincel gota 13 5.5 #5b3a22 #5aa9e0','Espátula de mistura':'faca #8b8b90 reta','Esponja de mistura':'esponja #f0b429','Arrasto longo':'pincel liner 20 3 #8a4b22 #b5342b','Puxar fios':'pincel pente 13 6 #8a4b22 #2f6a52','Desfoque suave':'pincel mop 13 7 #a99a86 #1f1f22','Desfoque forte':'pincel mop 15 9 #a99a86 #c4501f','Vidro fosco':'vidro #cfe3ea','Redemoinho':'mina #7a3bd1 2','Limpa-tipos':'pano #b9b4aa'}).forEach(([n,art])=>INFO[n]={art});
+
+/* desenho das ferramentas: ponta à esquerda, corpo para a direita; altura = 20 unidades */
+const TL=(()=>{const O='#3a1c10';let c,W_;
+ const P=(p,f,s=1)=>{c.beginPath();p.forEach((q,i)=>q.length==2?(i?c.lineTo(...q):c.moveTo(...q)):q.length==4?c.quadraticCurveTo(...q):c.bezierCurveTo(...q));c.closePath();if(f){c.fillStyle=f;c.fill()}if(s)c.stroke()};
+ const box=(x,X,h,f,r=0)=>{c.beginPath();c.roundRect(x,-h,X-x,h*2,r);c.fillStyle=f;c.fill();c.stroke()};
+ const lit=(x,X,h)=>{c.globalAlpha=.32;c.fillStyle='#fff';c.fillRect(x+.6,-h*.62,X-x,h*.34);c.globalAlpha=.16;c.fillStyle='#000';c.fillRect(x+.6,h*.45,X-x,h*.5);c.globalAlpha=1};
+ const body=(x,h,f)=>{box(x,W_+9,h,f);lit(x,W_+9,h)};
+ const met=(x,X,h,h2=h)=>{const g=c.createLinearGradient(0,-h,0,h);g.addColorStop(0,'#8f9297');g.addColorStop(.3,'#f4f4f2');g.addColorStop(.6,'#b8bbc0');g.addColorStop(1,'#74777c');P([[x,-h],[X,-h2],[X,h2],[x,h]],g)};
+ const cone=(x,X,a,b,f)=>P([[x,-a],[X,-b],[X,b],[x,a]],f);
+ const hairs=(x,X,h,n=5)=>{c.globalAlpha=.35;c.lineWidth=.35;for(let i=1;i<n;i++){const y=-h+2*h*i/n;c.beginPath();c.moveTo(X,y);c.lineTo(x+(X-x)*.28,y*.72);c.stroke()}c.globalAlpha=1;c.lineWidth=.8};
+ const head={redondo:(l,h)=>P([[1,0],[1+l*.45,-h*1.25,1+l,-h*.8],[1+l,h*.8],[1+l*.45,h*1.25,1,0]],c.H),bola:(l,h)=>P([[3,-h*.9],[1+l,-h*.8],[1+l,h*.8],[3,h*.9],[.6,0,3,-h*.9]],c.H),liner:(l,h)=>P([[1,0],[1+l*.6,-h*.9,1+l,-h],[1+l,h],[1+l*.6,h*.9,1,0]],c.H),chato:(l,h)=>P([[1,-h],[1+l,-h*.92],[1+l,h*.92],[1,h]],c.H),lingua:(l,h)=>P([[1+l,-h*.9],[4,-h],[-1.5,0,4,h],[1+l,h*.9]],c.H),angular:(l,h)=>P([[1,h],[1+l*.5,-h],[1+l,-h*.92],[1+l,h*.92]],c.H),adaga:(l,h)=>P([[1,h*.8],[1+l*.45,-h*.9,1+l,-h*.9],[1+l,h*.9]],c.H),leque:(l,h)=>P([[1,-h],[-.6,0,1,h],[1+l,h*.22],[1+l,-h*.22]],c.H),mop:(l,h)=>P([[1+l,-h*.5],[1+l*.75,-h*1.25,3,-h*.75],[-1,0,3,h*.75],[1+l*.75,h*1.25,1+l,h*.5]],c.H),gota:(l,h)=>P([[.6,0],[4,-h*.5,1+l*.55,-h],[1+l*.9,-h,1+l,-h*.55],[1+l,h*.55],[1+l*.9,h,1+l*.55,h],[4,h*.5,.6,0]],c.H),veado:(l,h)=>P([[1,h*.3],[4,-h],[1+l,-h*.85],[1+l,h*.85],[2.5,h*.95]],c.H),pente:(l,h)=>{for(let i=0;i<5;i++){const y=-h+h*.4*i+h*.2;P([[1+(i%2)*1.2,y],[1+l,y-h*.17],[1+l,y+h*.17]],c.H)}},gasto:(l,h)=>{for(let i=0;i<7;i++){const k=i/6*2-1;P([[1+(i*37%5)*.6,k*h*1.25],[1+l,k*h*.8-h*.13],[1+l,k*h*.8+h*.13]],c.H)}}};
+ const K={
+ lapis(b,l,h){h=+h||5;const a=h*.36;body(16,h,b);c.lineWidth=.4;for(const y of[-.33,.33]){c.beginPath();c.moveTo(17,y*h);c.lineTo(W_+9,y*h);c.stroke()}c.lineWidth=.8;P([[5,-a],[16,-h],[14.6,-h*.66,16,-h*.33],[14.6,0,16,h*.33],[14.6,h*.66,16,h],[5,a]],'#e9c896');P([[.8,0],[5.4,-a*1.05],[5.4,a*1.05]],l)},
+ carp(b,l){body(17,7,b);P([[5,-2.6],[17,-7],[17,7],[5,2.6]],'#e9c896');P([[1,-2],[5,-2.6],[5,2.6],[1,2]],l)},
+ mina(b,t){t=+t;c.fillStyle='#4b4b4e';c.fillRect(.6,-t/2,5,t);met(5,13,Math.max(1.2,t*.6),3.6);box(13,38,4.4,'#33333a');c.lineWidth=.5;c.strokeStyle='#9b9ba0';for(let x=16;x<37;x+=2.6){c.beginPath();c.moveTo(x,-4);c.lineTo(x,4);c.stroke()}c.strokeStyle=O;c.lineWidth=.8;body(38,4.4,b)},
+ bastao(b,h,p){h=+h||5;P([[2,h*.75],[3.5,-h*.7],[7,-h],[W_-4,-h],[W_-4,h],[4,h]],b);c.globalAlpha=.3;c.fillStyle='#fff';c.fillRect(7,-h*.7,W_-14,h*.4);c.globalAlpha=.35;c.fillStyle=O;for(let i=0;i<14;i++)c.fillRect(5+(i*53%97)/97*(W_-14),(i*29%19)/19*h*1.6-h*.8,.9,.7);c.globalAlpha=1;if(p){box(24,W_-4,h,'#f3e3c2');c.fillStyle=b;c.fillRect(30,-h+.4,3,h*2-.8);c.fillRect(W_-14,-h+.4,3,h*2-.8)}},
+ fine(b,t){if(t=='agulha')met(1,8,.7,.7);else if(t=='pincel')P([[.6,0],[7,-3.2,13,-2.6],[13,2.6],[7,3.2,.6,0]],'#4a4a50');else P([[2,-1.4],[9,-1.7],[9,1.7],[2,1.4],[.8,0,2,-1.4]],'#4a4a50');cone(t=='pincel'?12:7,20,2.4,4.2,'#e9e4da');box(20,24,4.6,b);body(24,4.6,'#f6efe2');box(W_-16,W_+9,4.6,b)},
+ esfero(b){c.fillStyle='#8f9297';c.beginPath();c.arc(1.8,0,1,0,TAU);c.fill();c.stroke();met(2.4,10,1.1,2.9);cone(10,16,3,4.2,b);c.globalAlpha=.8;body(16,4.2,'#eef3f5');c.globalAlpha=1;c.fillStyle=b;c.fillRect(16,-1.1,W_-28,2.2);box(W_-10,W_+9,4.2,b)},
+ marc(b,t){({cunha:()=>P([[1,3.4],[5,-3.4],[13,-3.4],[13,3.4]],b),bala:()=>P([[4,-2.8],[13,-2.8],[13,2.8],[4,2.8],[-.6,0,4,-2.8]],b),pincel:()=>P([[.6,0],[7,-4,13,-3],[13,3],[7,4,.6,0]],b),largo:()=>P([[2,-6],[13,-6],[13,6],[2,6]],b)})[t]();const h=t=='largo'?8.4:6.6;cone(12,19,t=='largo'?7:4,h,'#e9e4da');body(19,h,'#f6efe2');box(28,34,h,b);box(W_-14,W_+9,h,b)},
+ tint(b,t){const g='#e3b23e',e={fino:[[.8,0]],redondo:[[2,-1.2],[.6,0,2,1.2]],stub:[[1.4,-2],[1.4,2]],obliquo:[[1,2],[3.4,-2]],arq:[[2,-1.6],[1,1.8]],fude:[[1,-3.4],[4,-1]]}[t]||[[.8,0]],q=t=='obliquo'?[...e].reverse():e;P([...q,[8,t=='fude'?2.6:4.2,18,4],[18,-4],[8,-4.2,...q[0].slice(-2)]],g);c.lineWidth=.5;c.beginPath();c.moveTo(3,0);c.lineTo(10.4,0);c.stroke();c.fillStyle=O;c.beginPath();c.arc(11.2,0,.9,0,TAU);c.fill();c.lineWidth=.8;cone(17,28,3.6,4.6,'#2a2a2e');box(28,30,5,'#e3b23e');body(30,5.6,b)},
+ pena(b,t){const s='#c7cad0',tip={ponta:[[.8,0]],corvo:[[.8,0]],quadrado:[[1.4,-2.4],[1.4,2.4]],redondo:[[3,-2.2],[-.6,0,3,2.2]],oval:[[3,-3],[.4,0,3,3]],chato:[[1.2,-4.4],[1.2,4.4]],duplo:[[1,-2.6],[4,-.4],[4,.6],[1,1.4]],tres:[[1,-2.4],[4,-1.2],[1,0],[4,1.2],[1,2.4]],cinco:[[1,-4.4],[4,-3.2],[1,-2.2],[4,-1],[1,0],[4,1],[1,2.2],[4,3.2],[1,4.4]],dobrado:[[1,2.4],[4,-4.6]]}[t],h=t=='corvo'?2:3.4;P([...tip,[8,h,18,h*.9],[18,-h*.9],...(tip[0].length==2?[[8,-h,...tip[0]]]:[])],s);if(!['cinco','tres','dobrado'].includes(t)){c.lineWidth=.5;c.beginPath();c.moveTo(tip[0][0]+1.4,0);c.lineTo(11,0);c.stroke();c.fillStyle=O;c.beginPath();c.arc(11.6,0,.7,0,TAU);c.fill();c.lineWidth=.8}met(17,24,2.6,3);P([[24,-3],[34,-5,46,-3.4],[W_+9,-2],[W_+9,2],[46,3.4],[34,5,24,3]],b);lit(27,W_,3)},
+ ganso(b){P([[1,.6],[12,-.6],[W_-2,-1.4],[W_-2,.4],[12,1]],'#efe2c0');P([[24,-1],[34,-9,W_-14,-8.4],[W_-2,-5,W_-1,-1],[24,-.6]],b);P([[22,.6],[34,7,W_-20,6.6],[W_-6,5,W_-1,.2]],b);c.lineWidth=.35;c.globalAlpha=.5;for(let x=30;x<W_-8;x+=4){c.beginPath();c.moveTo(x,-1);c.lineTo(x+6,-6.4);c.moveTo(x,.4);c.lineTo(x+6,4.8);c.stroke()}c.globalAlpha=1;c.lineWidth=.8},
+ bambu(b){P([[1,-1.6],[1,1.6],[10,4],[10,-4]],'#e2c58a');body(10,4,b);c.fillStyle='#8a6a34';for(let x=30;x<W_;x+=30)c.fillRect(x,-4.6,1.6,9.2)},
+ vidro(b){c.globalAlpha=.85;P([[.8,0],[6,-4.4,15,-3.4],[15,3.4],[6,4.4,.8,0]],b);c.lineWidth=.45;for(let i=0;i<4;i++){c.beginPath();c.moveTo(2+i,0);c.quadraticCurveTo(7+i*2,-4+i*2.4,15,-3+i*2);c.stroke()}c.lineWidth=.8;body(15,3.2,b);c.globalAlpha=1;for(let x=20;x<W_;x+=11){c.lineWidth=.4;c.beginPath();c.moveTo(x,-3);c.quadraticCurveTo(x+5,0,x+9,3);c.stroke()}c.lineWidth=.8},
+ pincel(t,l,h,p,b){l=+l;h=+h;c.H=p;head[t](l,h);if(!['pente','gasto'].includes(t))hairs(1,1+l,h*.75);const f=t=='leque'?h*.24:Math.min(h*.92,7);met(1+l,1+l+13,f,Math.max(1.8,f*.62));c.lineWidth=.45;for(const x of[8,10.4]){c.beginPath();c.moveTo(1+l+x,-f*.7);c.lineTo(1+l+x,f*.7);c.stroke()}c.lineWidth=.8;const x=14+l,k=Math.max(1.8,f*.62);P([[x,-k],[x+9,-k*1.5-.6,x+24,-k*1.05],[W_+9,-1.4],[W_+9,1.4],[x+24,k*1.05],[x+9,k*1.5+.6,x,k]],b);lit(x+3,x+34,k)},
+ trincha(b,p,t){const l=t=='longo'?17:t=='fino'?8:12;c.H=p;if(t=='dentes')for(let i=0;i<6;i++)P([[1,-7.4+i*2.96],[1+l,-8.6+i*2.96],[1+l,-6.2+i*2.96]],p);else{P([[1,-8.6],[1+l,-8.4],[1+l,8.4],[1,8.6]],p);hairs(1,1+l,8,9)}met(1+l,9+l,8.8);P([[9+l,-7],[20+l,-6.4,26+l,-3],[W_-14,-3],[W_-4,-4.4],[W_-4,4.4],[W_-14,3],[26+l,3],[20+l,6.4,9+l,7]],b);lit(26+l,W_-14,3)},
+ oriental(l,h,p){c.H=p;l=+l;h=+h;P([[.6,0],[l*.55,-h*1.15,1+l,-h*.72],[1+l,h*.72],[l*.55,h*1.15,.6,0]],p);hairs(1,1+l,h*.7);box(1+l,5+l,Math.max(2.4,h*.78),'#2a2a2e');const b=Math.max(2,h*.62);body(5+l,b,'#c9a055');c.fillStyle='#8a6a34';for(let x=l+26;x<W_;x+=28)c.fillRect(x,-b-.4,1.4,b*2+.8);c.fillStyle='#b5342b';c.fillRect(W_-9,-b+.4,3,b*2-.8)},
+ rolo(b){box(2,20,8.6,b,3);c.globalAlpha=.4;c.fillStyle=O;for(let i=0;i<20;i++)c.fillRect(4+(i*41%89)/89*14,(i*31%23)/23*14-7,.9,.9);c.globalAlpha=1;c.lineWidth=1.5;c.beginPath();c.moveTo(20,0);c.lineTo(27,0);c.lineTo(31,-5);c.lineTo(40,-5);c.lineTo(44,0);c.lineTo(50,0);c.stroke();c.lineWidth=.8;P([[50,-2.6],[60,-4.6,W_-4,-3],[W_-4,3],[60,4.6,50,2.6]],'#b5342b')},
+ esponja(b){P([[2,-5],[14,-9.6,26,-7],[40,-9.4,46,-5],[50,2,44,7],[26,9.6,12,8],[-1,6,2,-5]],b);c.globalAlpha=.5;c.fillStyle=O;for(let i=0;i<18;i++){c.beginPath();c.ellipse(6+(i*47%97)/97*36,(i*29%23)/23*12-6,1+(i%3)*.5,.8,0,0,TAU);c.fill()}c.globalAlpha=1},
+ faca(s,t){const g=c.createLinearGradient(0,-6,0,6);g.addColorStop(0,'#f6f6f4');g.addColorStop(1,'#9da0a6');({reta:()=>P([[1,-2],[3,-5],[30,-4.4],[34,-1],[34,1],[3,5],[1,3]],g),gota:()=>P([[1,0],[12,-9,24,-4],[32,-1],[32,1],[24,4],[12,9,1,0]],g),fina:()=>P([[1,-.6],[32,-2.6],[34,-.8],[34,.8],[1,.8]],g),dentes:()=>P([[1,-6],[5,-4.6],[1,-3],[5,-1.6],[1,0],[5,1.6],[1,3],[5,4.6],[1,6],[24,5],[24,-5]],s)})[t]();c.lineWidth=1.5;c.beginPath();c.moveTo(t=='dentes'?24:33,0);c.lineTo(39,0);c.lineTo(43,-3);c.lineTo(48,-3);c.stroke();c.lineWidth=.8;P([[48,-5],[58,-6.6,W_-4,-5],[W_-4,-1],[48,-1]],'#7a4a26')},
+ pano(b){P([[3,-3],[8,-9,18,-6],[28,-10,36,-5],[48,-6,46,1],[50,7,38,7],[28,10,18,7],[4,10,3,-3]],b);c.lineWidth=.5;c.globalAlpha=.6;for(const q of[[8,-4,18,0,14,6],[20,-6,26,0,22,6],[34,-5,32,1,40,4],[10,3,18,2,26,-2]]){c.beginPath();c.moveTo(q[0],q[1]);c.quadraticCurveTo(q[2],q[3],q[4],q[5]);c.stroke()}c.globalAlpha=1;c.lineWidth=.8},
+ dedo(b){P([[W_-6,-6],[20,-6.6],[1,-7.4,1,0],[1,7.4,20,6.6],[W_-6,6]],b);P([[4,-3.4],[14,-4.4],[14,3.4],[4,2.6],[2.6,0,4,-3.4]],'#f6d9c4');c.lineWidth=.5;for(const x of[30,32.4,58,60.4]){c.beginPath();c.moveTo(x,-3.4);c.quadraticCurveTo(x+1.6,0,x,3.4);c.stroke()}c.lineWidth=.8},
+ escova(b){for(let i=0;i<7;i++)P([[3+i*3.6,-8.4],[5.6+i*3.6,-8.4],[5.6+i*3.6,0],[3+i*3.6,0]],i%2?'#fff':b);P([[1,0],[30,0],[44,-1],[W_-4,-2],[W_-4,3],[44,4],[28,5],[1,5]],b)},
+ frasco(b){box(1,8,3.4,'#2a2a2e',1);P([[8,-3],[13,-3],[17,-8.6],[44,-8.6],[44,8.6],[17,8.6],[13,3],[8,3]],'#eef3f5');P([[24,-7.6],[43,-7.6],[43,7.6],[24,7.6]],b);box(28,39,4.6,'#f6efe2')},
+ esfuminho(b,h){h=+h||5;P([[1,0],[13,-h],[W_-14,-h],[W_-3,0],[W_-14,h],[13,h]],b);c.lineWidth=.45;c.globalAlpha=.7;for(let x=6;x<W_-16;x+=8){const k=Math.min(1,(x-1)/12)*h;c.beginPath();c.moveTo(x,-k);c.quadraticCurveTo(x+6,0,x+9,h*Math.min(1,(x+8)/12));c.stroke()}c.globalAlpha=1;c.lineWidth=.8}};
+ return(cv,spec,w,h)=>{const d=2;cv.width=w*d;cv.height=h*d;c=cv.getContext('2d');const k=h*d/20;W_=w*d/k;c.scale(k,k);c.translate(0,10);c.strokeStyle=O;c.lineWidth=.8;c.lineJoin='round';const[a,...r]=spec.split(' ');K[a](...r)}})();
+
 // como cada família reage ao papel
 const REA={'Lápis':[78,'seco'],Canetas:[10,'seco'],'Giz e carvão':[95,'seco'],'Pincéis':[25,'seco'],Marcadores:[24,'molhado'],Aquarela:[72,'molhado'],'Aerógrafo':[22,'seco'],Efeitos:[8,'seco'],Carimbos:[14,'seco'],Texturas:[40,'seco']};
 const EXC={Broxa:[70,'seco'],Trincha:[48,'seco'],Hake:[44,'molhado'],Mop:[66,'molhado'],'Bambu sumi-ê':[56,'seco'],'Pituá':[45,'seco'],'Pincel gasto':[62,'seco'],Esfumador:[55,'seco'],Veladura:[40,'molhado'],'Rolo de espuma':[58,'seco'],'Pintura a dedo':[36,'seco'],'Fios de cabelo':[8,'seco'],Filete:[8,'seco'],Rigger:[10,'seco'],Escorrido:[6,'seco'],Tinteiro:[22,'molhado'],'Cálamo de bambu':[48,'seco'],'Metálica':[4,'seco'],Glitter:[6,'seco'],'Esferográfica':[40,'seco'],'Caneta pena':[16,'seco'],Nanquim:[26,'molhado'],'Pincel de tinta':[17,'seco'],'Caneta técnica':[4,'seco'],'Lapiseira':[60,'seco'],'Rascunho duplo':[45,'seco'],'Lápis aquarelável':[62,'molhado'],'Cerda seca':[75,'seco'],Leque:[55,'seco'],'Óleo cheio':[26,'seco'],'Óleo com relevo':[34,'seco'],Guache:[30,'molhado'],'Acrílico':[20,'seco'],'Marcador seco':[50,'seco'],'Nanquim aguado':[58,'molhado'],'Carvão esfumado':[62,'seco'],Esponja:[60,'seco'],'Pastel oleoso':[70,'seco']};
@@ -372,22 +712,23 @@ const findB=n=>BR.find(b=>b.n==n)||SB.find(b=>b.n==n);
 let saveT;const keepB=b=>{const d={};for(const k in b.p)if(b.p[k]!==b.d[k])d[k]=b.p[k];saved[b.n]=d;clearTimeout(saveT);saveT=setTimeout(()=>store.set('atelie-pinceis',saved),300)};
 
 /* ================= motor de traço ================= */
+const MNS={seca:.028,cerdas:.028,aberto:.028,cinco:.032,tres:.05,dupla:.05,quadrada:0,redonda:0,digital:.05};
 class Stroke{
   constructor(P,C,ms,c,e){Object.assign(this,{P,C,ms,c,e,S:P.size,pts:[],len:0,seed:Math.random()*1e9|0,fx:P.fx&&FX[P.fx]});
-    this.vec=!this.fx&&P.tip=='redonda'&&P.hard>=95&&P.flow>=95&&P.round>=98&&!P.scat&&!P.sj&&!P.fj&&P.count<2&&!P.cj&&!P.lj&&!P.po&&!P.edge&&!P.vf&&!P.dry&&!P.grad;this.full=this.vec||this.fx?.[1];
+    this.mn=MNS[P.tip]??(P.follow?.17*P.round/100:P.round>60&&P.aj>50?.055:0);this.vec=!this.fx&&P.tip=='redonda'&&P.hard>=95&&P.flow>=95&&P.round>=98&&!P.scat&&!P.sj&&!P.fj&&P.count<2&&!P.cj&&!P.lj&&!P.po&&!P.edge&&!P.vf&&!P.dry&&!P.grad&&!P.hue;this.full=this.vec||this.fx?.[1];
     this.pad=this.fx?this.S*(3+P.scat/50)+8:this.vec?this.S*.5+6:this.S*(.75+P.scat/100)+6;this.reset()}
   reset(){this.r=rngOf(this.seed);this.next=0;this.i=0;this.dr=null;this.fs=this.ms.map(()=>({}));this.fr=this.ms.map(()=>rngOf(this.seed));
-    const{cj,lj,grad}=this.P,n=cj||lj?8:1;this.nv=Math.min(VAR[this.P.tip]||1,n>1?2:9);const q=rngOf(7);this.cols=Array.from({length:n},()=>n>1?vary(this.C,(q()-.5)*cj/100,(q()*2-1)*lj/100):this.C);if(grad){const a=rgb(this.C),b=rgb(two());this.gc=Array.from({length:24},(_,i)=>hex(a.map((v,k)=>v+(b[k]-v)*(i/23))))}}
+    const{cj,lj,grad}=this.P,n=cj||lj?8:1;this.nv=Math.min(VAR[this.P.tip]||1,n>1?2:9);const q=rngOf(7);this.cols=Array.from({length:n},()=>n>1?vary(this.C,(q()-.5)*cj/100,(q()*2-1)*lj/100):this.C);if(this.P.hue)this.gc=Array.from({length:36},(_,i)=>vary(this.C,i/36,0));else if(grad){const a=rgb(this.C),b=rgb(two());this.gc=Array.from({length:24},(_,i)=>hex(a.map((v,k)=>v+(b[k]-v)*(i/23))))}}
   sz(q){const P=this.P,m=P.min/100;let k=1;if(P.tin)k=q.l/(P.tin*.2*this.S);if(this.tot!=null&&P.tout)k=Math.min(k,(this.tot-q.l)/(P.tout*.2*this.S));
     k=m+(1-m)*Math.sin(cl(k,0,1)*PI/2);return Math.max(.4,this.S*k*(1-P.pr/100*(1-q.p))*(1-P.sp/100*.92*q.v)*(P.dirw?1-P.dirw/100*.9*(1-(q.w??0)):1))}
   add(q){const a=this.pts.at(-1);this.len+=a?Math.hypot(q.x-a.x,q.y-a.y):0;q.l=this.len;const dn=a&&this.P.dirw?cl((q.y-a.y)/(Math.hypot(q.x-a.x,q.y-a.y)||1)*1.25,0,1):0;q.w=a?(a.w??0)+(dn-(a.w??0))*.16:dn;this.pts.push(q);if(this.vec)this.inc(a||q,q);else if(!this.full)this.seg(a||q,q)}
   inc(a,b){const c=this.c,w=this.sz(a)/2,r=this.sz(b)/2,d=Math.hypot(b.x-a.x,b.y-a.y),nx=d?-(b.y-a.y)/d:0,ny=d?(b.x-a.x)/d:0;c.fillStyle=this.C;for(const m of this.ms){c.setTransform(m);c.beginPath();if(d){c.moveTo(a.x+nx*w,a.y+ny*w);c.lineTo(b.x+nx*r,b.y+ny*r);c.lineTo(b.x-nx*r,b.y-ny*r);c.lineTo(a.x-nx*w,a.y-ny*w);c.closePath()}c.moveTo(b.x+r,b.y);c.arc(b.x,b.y,r,0,TAU,true);c.fill()}}
   seg(a,b){if(this.fx){EV={g:this.P.space/8,s:this.P.scat/100*this.S};const o=R;this.ms.forEach((m,i)=>{R=this.fr[i];this.c.setTransform(m);this.fx[2](this.c,a,b,this.fs[i],this.S,this.C)});R=o;return}
     const P=this.P,L=b.l-a.l,r=this.r;if(!L&&P.follow&&!this.tap)return;
-    while(this.next<=b.l){const t=L?(this.next-a.l)/L:0,q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,p:a.p+(b.p-a.p)*t,v:a.v+(b.v-a.v)*t,w:(a.w??0)+((b.w??0)-(a.w??0))*t,l:this.next},s=this.sz(q),dir=P.follow?this.turn(L?Math.atan2(b.y-a.y,b.x-a.x):0,Math.max(.6,P.space/100*s)):0;
+    while(this.next<=b.l){const t=L?(this.next-a.l)/L:0,q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,p:a.p+(b.p-a.p)*t,v:a.v+(b.v-a.v)*t,w:(a.w??0)+((b.w??0)-(a.w??0))*t,l:this.next},s=this.sz(q),s0=Math.max(.6,P.space/100*s),st_=Math.max(s0,s*this.mn),kf=st_/s0,dir=P.follow?this.turn(L?Math.atan2(b.y-a.y,b.x-a.x):0,st_):0;
       for(let k=0;k<P.count;k++){let x=q.x,y=q.y;if(P.scat){const g=r()*TAU,d=Math.sqrt(r())*P.scat/100*this.S;x+=Math.cos(g)*d;y+=Math.sin(g)*d}
-        const z=s*(1-P.sj/100*r()),g=P.angle*PI/180+(P.follow?dir:0)+(r()-.5)*TAU*P.aj/100,al=P.flow/100*(1-P.fj/100*r())*(1-P.po/100*(1-q.p))*(1-P.vf/100*.85*q.v)*(P.dry?Math.max(.02,1-q.l/(this.S*(3+(100-P.dry)*.32)))**(P.space<4?3.2:1):1),C=P.grad?this.gc[Math.round(23*(.5-.5*Math.cos(q.l/(this.S*(3+(100-P.grad)*.35)))))]:this.cols[r()*this.cols.length|0];this.stamp(x,y,z,g,al,C)}
-      this.next+=Math.max(.6,P.space/100*s)}}
+        const z=s*(1-P.sj/100*r()),g=P.angle*PI/180+(P.follow?dir:0)+(r()-.5)*TAU*P.aj/100,al=(kf>1.02?1-Math.pow(1-Math.min(.995,P.flow/100),kf):P.flow/100)*(1-P.fj/100*r())*(1-P.po/100*(1-q.p))*(1-P.vf/100*.85*q.v)*(P.dry?Math.max(.02,1-q.l/(this.S*(3+(100-P.dry)*.32)))**(P.space<4?3.2:1):1),C=P.hue?this.gc[Math.floor(q.l/(this.S*(2+(100-P.hue)*.22))*36)%36]:P.grad?this.gc[Math.round(23*(.5-.5*Math.cos(q.l/(this.S*(3+(100-P.grad)*.35)))))]:this.cols[r()*this.cols.length|0];this.stamp(x,y,z,g,al,C)}
+      this.next+=st_}}
   turn(d,step){if(this.dr==null)return this.dr=d;let k=(d-this.dr)%TAU;if(k>PI)k-=TAU;if(k<-PI)k+=TAU;return this.dr+=k*Math.min(1,step/(this.S*.4))}
   stamp(x,y,z,g,al,C){const P=this.P,vi=this.nv>1?this.r()*this.nv|0:0,bx=this.box;if(bx){const e=z*.75+2;if(x+e<bx.x||y+e<bx.y||x-e>bx.X||y-e>bx.Y)return}
     let rr=16;while(rr<z&&rr<512)rr*=2;const k=vi*1000+rr;let t;if(k===this.lk&&C===this.lC)t=this.lT;else{t=this.lT=tip(P.tip,C,P.hard,z,vi);this.lk=k;this.lC=C}
@@ -398,7 +739,7 @@ class Stroke{
       if(!this.vec){this.fx[2](c,p.length>1?p:[p[0],{...p[0],x:p[0].x+.1}],this.S,this.C);continue}
       c.fillStyle=this.C;c.beginPath();let a=null,w=0;for(const q of p){const r=this.sz(q)/2;if(a){const d=Math.hypot(q.x-a.x,q.y-a.y);if(d<.01)continue;const nx=-(q.y-a.y)/d,ny=(q.x-a.x)/d;c.moveTo(a.x+nx*w,a.y+ny*w);c.lineTo(q.x+nx*r,q.y+ny*r);c.lineTo(q.x-nx*r,q.y-ny*r);c.lineTo(a.x-nx*w,a.y-ny*w);c.closePath()}c.moveTo(q.x+r,q.y);c.arc(q.x,q.y,r,0,TAU,true);a=q;w=r}c.fill()}}
   end(clear){if(!this.full&&!this.fx&&this.P.follow&&this.len<1){this.tap=1;this.seg(this.pts[0],this.pts[0]);return}if(this.full){this.tot=this.len;clear();this.draw()}else if(!this.fx&&this.P.tout&&this.len>1){const L=this.len,P=this.P,from=L-P.tout*.2*this.S-this.S*.5-4,redo=()=>{this.reset();this.pts.forEach((q,i)=>this.seg(this.pts[i-1]||q,q))};this.tot=L;
-      if(this.ms.length>1||P.follow||from<=0||L<this.S*2){clear();redo();return}
+      if(this.ms.length>1||from<=0||L<this.S*2){clear();redo();return}
       let b=null;const k=this.S*(.75+P.scat/100)+4;this.pts.forEach((q,i)=>{const n=this.pts[i+1];if((n?n.l:q.l)<from)return;b=b?{x:Math.min(b.x,q.x-k),y:Math.min(b.y,q.y-k),X:Math.max(b.X,q.x+k),Y:Math.max(b.Y,q.y+k)}:{x:q.x-k,y:q.y-k,X:q.x+k,Y:q.y+k}});
       for(const n of['x','y'])b[n]=Math.floor(b[n]);for(const n of['X','Y'])b[n]=Math.ceil(b[n]);
       const cs=P.edge&&this.e?[this.c,this.e]:[this.c];for(const c of cs){c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(b.x,b.y,b.X-b.x,b.Y-b.y);c.clip();c.clearRect(b.x,b.y,b.X-b.x,b.Y-b.y)}
@@ -411,6 +752,10 @@ function finish(u,M,P,src,edge,w,h,cp,pt){u.save();u.setTransform(1,0,0,1,0,0);i
   if(P.pap&&pt){u.globalCompositeOperation='destination-out';u.globalAlpha=P.pap/100;u.drawImage(pt.m[P.pm=='molhado'?'molhado':'seco'],0,0)}
   if(P.rel&&pt){u.globalCompositeOperation='source-atop';u.globalAlpha=P.rel/100;u.drawImage(pt.m.rel,0,0)}
   u.restore()}
+const pvC=new Map;let lzO,lzR=0;const lzQ=new Set;
+function lazy(root,els,draw){lzO?.disconnect();lzQ.clear();clearTimeout(lzR);lzR=0;lzO=new IntersectionObserver(l=>{for(const e of l)e.isIntersecting?lzQ.add(e.target):lzQ.delete(e.target);if(!lzR)go()},{root,rootMargin:'160px 0px'});const map=new Map(els.map((e,i)=>[e,i]));els.forEach(e=>lzO.observe(e));
+  const go=()=>{lzR=0;if(st){lzR=setTimeout(go,160);return}const t=performance.now();for(const e of lzQ){lzQ.delete(e);if(e.isConnected&&map.has(e)){draw(e,map.get(e));lzO.unobserve(e)}if(performance.now()-t>7)break}if(lzQ.size)lzR=setTimeout(go,8)}}
+function kept(k,cv,f){let q=pvC.get(k);if(!q){f(cv);q=mk(cv.width,cv.height);q.getContext('2d').drawImage(cv,0,0);if(pvC.size>170)pvC.delete(pvC.keys().next().value);pvC.set(k,q);return}pvC.delete(k);pvC.set(k,q);cv.width=q.width;cv.height=q.height;cv.getContext('2d').drawImage(q,0,0)}
 let pvN=0;async function previews(l){const n=++pvN;let t=performance.now();for(const f of l){if(performance.now()-t>9){await tick();while(st&&n==pvN)await new Promise(a=>setTimeout(a,150));if(n!=pvN||$('pl').hidden&&$('pr').hidden)return;t=performance.now()}f()}}
 function preview(...a){two.p=1;try{preview_(...a)}finally{two.p=0}}
 function preview_(cv,P,C,w,h,max,pt){const d=2;cv.width=w*d;cv.height=h*d;const a=mk(w*d,h*d),b=mk(w*d,h*d),M=new DOMMatrix([d,0,0,d,0,0]),I0=new DOMMatrix();
@@ -520,11 +865,13 @@ class Smear{
     else if(P.mode=='limpa'){if(this.o.al)return;k.globalCompositeOperation='copy';k.fillStyle='#000';k.fillRect(0,0,S,S);this.mask(g,X,Y);this.put(X,Y,al,'destination-out')}
     else{if(P.blur)this.soft(k,P.blur/100*3);else{k.globalCompositeOperation='copy';k.drawImage(this.raw,0,0)}this.mask(g,X,Y);this.put(X,Y,al,over);this.ac=(this.ac||0)+Math.max(.012,P.rate/100);if(this.ac>=.4){this.grab(x,y,Math.min(1,this.ac));this.ac=0}}}
   start(q){this.at=q;this.grab(q.x,q.y,1);if(this.P.mode!='arrasta'){this.step(q.x,q.y,0)}}
-  move(b){const a=this.at,d=Math.hypot(b.x-a.x,b.y-a.y),g=Math.max(1,this.P.space/100*this.S),dir=Math.atan2(b.y-a.y,b.x-a.x);while(this.next<=d){const t=d?this.next/d:0;if(d)this.step(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,dir);this.next+=g}this.next-=d;this.at=b}
+  move(b){(this.Q??=[]).push(b)}
+  run(ms){const Q=this.Q||[],e=performance.now()+ms;while(Q.length){const b=Q[0],a=this.at,d=Math.hypot(b.x-a.x,b.y-a.y),g=Math.max(1,this.P.space/100*this.S),dir=Math.atan2(b.y-a.y,b.x-a.x);
+      while(this.next<=d){const t=d?this.next/d:0,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};if(d){this.step(p.x,p.y,dir);this.o.on?.(p)}if(performance.now()>e){this.at=p;this.next=g;return true}this.next+=g}this.next-=d;this.at=b;Q.shift()}return false}
 }
 // amostra: três tintas lado a lado e o esfuminho passando por cima
 function smearPrev(cv,P,w,h){const d=2;cv.width=w*d;cv.height=h*d;const m=mk(w*d,h*d),x=m.getContext('2d'),C=['#c4501f','#e8a92a','#3a7267'],bw=w*d*.13;C.forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(w*d*(.13+i*.15),h*d*.16,bw,h*d*.68,h*d*.12);x.fill()});
-  const z=new Smear(m,{...P,size:cl(P.size*.62,16,h*1.02)*d*.86});z.rn=rngOf(5);const y=t=>h*d*(.5+Math.sin(t*7)*.09);z.start({x:w*d*.1,y:y(0)});for(let p=0;p<(P.mode=='arrasta'||P.mode=='espalha'?1:2);p++)for(let i=0;i<=34;i++)z.move({x:w*d*(.1+.8*(p?1-i/34:i/34)),y:y(i/34)});cv.getContext('2d').drawImage(m,0,0)}
+  const z=new Smear(m,{...P,size:cl(P.size*.62,16,h*1.02)*d*.86});z.rn=rngOf(5);const y=t=>h*d*(.5+Math.sin(t*7)*.09);z.start({x:w*d*.1,y:y(0)});for(let p=0;p<(P.mode=='arrasta'||P.mode=='espalha'?1:2);p++)for(let i=0;i<=34;i++)z.move({x:w*d*(.1+.8*(p?1-i/34:i/34)),y:y(i/34)});z.run(1e9);cv.getContext('2d').drawImage(m,0,0)}
 
 /* ================= documento ================= */
 let gid=null,W=2400,H=1500,paper='#ffffff',layers=[],act=0,past=[],future=[],nid=1,L,E,U,LX,EX,UX;
@@ -584,10 +931,10 @@ function region(M,ms){const p=new Path2D;for(const m of ms){const T=M.multiply(m
 // ponta viva: liga o traço já calculado ao ponteiro, para não parecer que a tinta fica para trás
 function liveTip(M){const k=st?.k;if(!k?.vec||st.er||st.P.op<100||st.P.blend!='source-over'||act!=layers.length-1||!st.raw)return null;const z=[st.mid,st.last,st.tg||st.raw];if(st.pred&&!rul.k)z.push(st.pred);return{z,w:k.sz({...st.last,l:k.len,v:st.v})}}
 let soft=null,sft;const refine=()=>{clearTimeout(sft);sft=setTimeout(()=>{if(st)return refine();const b=soft;soft=null;if(!b)return;if(b===1)return ask();hit(b,2);hit({x:b.X,y:b.Y},2);askS()},90)};
-const LOC=new Set(['Neon','Neon duplo','Faixas arco-íris','Tubo 3D','Contorno','Contorno branco','Bengala doce','Fita','Tracejado','Pontilhado']);
-function render(){raf=0;const t0=performance.now();if(st?.k?.add){const d=t0-lastF;if(d>31&&d<180)lag++;else if(lag)lag-=.5}lastF=t0;const M=new DOMMatrix().scale(dpr).multiply(VM());
+const LOC=new Set(['Neon','Neon duplo','Faixas arco-íris','Tubo 3D','Contorno','Contorno branco','Bengala doce','Fita','Tracejado','Pontilhado','Metálica','Bico duplo']);
+function render(){raf=0;const t0=performance.now();if(st?.smudge&&st.sm.run(9))askS();if(st?.k?.add){const d=t0-lastF;if(d>31&&d<180)lag++;else if(lag)lag-=.5}lastF=t0;const M=new DOMMatrix().scale(dpr).multiply(VM());
   if(st?.k?.add&&st.tg&&performance.now()-st.t>22&&Math.hypot(st.tg.x-st.s.x,st.tg.y-st.s.y)*vw.z>.7){curve(st.tg);askS()}
-  if(st?.k&&st.dirty){st.dirty=0;if(st.shape){wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)});whole=true}else if(st.k.full&&!st.k.vec&&LOC.has(st.P.fx)&&st.ms.length==1&&st.k.pts.length>1){const p=st.k.pts,k=st.k.pad,b={x:1e9,y:1e9,X:-1e9,Y:-1e9};for(let i=Math.max(0,(st.fr||0)-8);i<p.length;i++){const q=p[i];b.x=Math.min(b.x,q.x);b.y=Math.min(b.y,q.y);b.X=Math.max(b.X,q.x);b.Y=Math.max(b.Y,q.y)}st.fr=p.length;const x=Math.floor(b.x-k),y=Math.floor(b.y-k),w=Math.ceil(b.X+k)-x,h=Math.ceil(b.Y+k)-y;LX.save();LX.setTransform(1,0,0,1,0,0);LX.beginPath();LX.rect(x,y,w,h);LX.clip();LX.clearRect(x,y,w,h);st.k.draw();LX.restore();hit({x,y},0);hit({x:x+w,y:y+h},0)}else if(st.k.full&&!st.k.vec){wipe();st.k.draw();const b=st.b0;hit(b,st.k.pad);hit({x:b.X,y:b.Y},st.k.pad)}}
+  if(st?.k&&st.dirty){st.dirty=0;if(st.shape){wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)});whole=true}else if(st.k.full&&!st.k.vec&&LOC.has(st.P.fx)&&st.ms.length==1&&st.k.pts.length>1){const p=st.k.pts,k=st.k.pad,b={x:1e9,y:1e9,X:-1e9,Y:-1e9};for(let i=Math.max(0,(st.fr||0)-8);i<p.length;i++){const q=p[i];b.x=Math.min(b.x,q.x);b.y=Math.min(b.y,q.y);b.X=Math.max(b.X,q.x);b.Y=Math.max(b.Y,q.y)}st.fr=p.length;const x=Math.floor(b.x-k),y=Math.floor(b.y-k),w=Math.ceil(b.X+k)-x,h=Math.ceil(b.Y+k)-y;LX.save();LX.setTransform(1,0,0,1,0,0);LX.beginPath();LX.rect(x,y,w,h);LX.clip();LX.clearRect(x,y,w,h);st.k.draw();LX.restore();hit({x,y},0);hit({x:x+w,y:y+h},0)}else if(st.k.full&&!st.k.vec&&performance.now()-(st.dl||0)<(st.dc||0)*1.6){st.dirty=1;askS()}else if(st.k.full&&!st.k.vec){const t1=performance.now();wipe();st.k.draw();st.dl=performance.now();st.dc=st.dl-t1;const b=st.b0;hit(b,st.k.pad);hit({x:b.X,y:b.Y},st.k.pad)}}
   const tp=liveTip(M);if(st?.tb)st.tb.forEach(q=>hit(q,st.tw));if(tp){st.tb=tp.z;st.tw=tp.w+4;tp.z.forEach(q=>hit(q,st.tw))}else if(st)st.tb=null;
   if(!whole&&!dr)return;const cp=whole?null:region(M,st?.ms?.[0]?.a!=null?st.ms:[new DOMMatrix()]);whole=false;dr=null;
   V.save();V.setTransform(1,0,0,1,0,0);if(cp)V.clip(cp);V.clearRect(0,0,view.width,view.height);V.imageSmoothingEnabled=vw.z*dpr<4;V.imageSmoothingQuality=(st?.k||st?.smudge||soft)&&vw.z*dpr>=.4?'low':'medium';
@@ -643,7 +990,7 @@ function begin(e){const p=toDoc(e),l=cur();
   if(tool=='fill'){fill(p);return}
   remember();const b0={x:p.x,y:p.y,X:p.x,Y:p.y},ms=mats();
   if(tool=='shape'){st={shape:1,k:{pad:so.w*4+20},a:p,b:p,ms,b0,P:{...DEF,pap:14,rel:50}};return}
-  if(tool=='smudge'){const P={...B().p};st={smudge:1,P:{stab:0},pad:P.size*(.75+P.scat/100)+4,pre:crop(l.c,{x:0,y:0,w:W,h:H}),sm:new Smear(l.c,P,{sel,al:l.al}),b0,ms:[1],a:p,s:p,mid:{...p,v:0},last:p,v:0};st.sm.start(p);hit(p,st.pad);askS();return}
+  if(tool=='smudge'){const P={...B().p};st={smudge:1,P:{stab:0},pad:P.size*(.75+P.scat/100)+4,pre:crop(l.c,{x:0,y:0,w:W,h:H}),sm:new Smear(l.c,P,{sel,al:l.al,on:q=>hit(q,st.pad)}),b0,ms:[1],a:p,s:p,mid:{...p,v:0},last:p,v:0};st.sm.start(p);hit(p,st.pad);askS();return}
   const P={...B().p};if(P.edge&&E.width!=W){E=mk(W,H);EX=E.getContext('2d')}st={P,er:tool=='eraser',ms,b0,a:p,s:p,mid:{...p,v:0},last:p,v:0,dirty:1,k:new Stroke(P,tool=='eraser'?'#000000':col,ms,LX,EX)};st.k.add({...p,v:0});st.t=performance.now();hit(p,st.k.pad);askS()}
 function move(e){if(st.lasso){const p=toDoc(e),a=st.a,q=st.lasso=new Path2D;if(se.k=='rect')q.rect(Math.min(a.x,p.x),Math.min(a.y,p.y),Math.abs(p.x-a.x),Math.abs(p.y-a.y));else if(se.k=='eli')q.ellipse((a.x+p.x)/2,(a.y+p.y)/2,Math.abs(p.x-a.x)/2,Math.abs(p.y-a.y)/2,0,0,TAU);else{st.pts.push(p);st.pts.forEach((z,i)=>i?q.lineTo(z.x,z.y):q.moveTo(z.x,z.y));q.closePath()}st.moved=Math.hypot(p.x-a.x,p.y-a.y)>3||st.moved;return ask()}
   if(st.tm)return tfMove(toDoc(e),e);
@@ -652,7 +999,7 @@ function move(e){if(st.lasso){const p=toDoc(e),a=st.a,q=st.lasso=new Path2D;if(s
 function finishStroke(){if(!st)return;
   if(st.lasso){sel=st.moved?st.lasso:null;st=null;opts();return ask()}
   if(st.tm){st=null;return}
-  const l=cur();if(st.smudge){const b=bbox(),pre=st.pre;st=null;px(l,b,null,pre);return}
+  const l=cur();if(st.smudge){st.sm.run(70);const b=bbox(),pre=st.pre;st=null;px(l,b,null,pre);return}
   if(!st.shape){if(st.raw){const g=snap(st.raw,st.a,0),s0=st.P.stab;st.P.stab=60;for(let i=0;i<14&&Math.hypot(g.x-st.s.x,g.y-st.s.y)>1;i++)curve(rul.k?g:st.raw);st.P.stab=0;curve(rul.k?g:st.raw);st.P.stab=s0;const z={...st.last,v:st.v};if(Math.hypot(z.x-st.mid.x,z.y-st.mid.y)>.2){grow(z);st.k.add(z)}}st.k.end(()=>wipe(bbox()));if(st.k.full&&st.k.tot==null)st.k.draw()}
   else{wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)})}
   const b=bbox();soft=!b||soft===1?1:soft?{x:Math.min(b.x,soft.x),y:Math.min(b.y,soft.y),X:Math.max(b.X,soft.X),Y:Math.max(b.Y,soft.Y)}:b;commit(l,b);refine()}
@@ -731,31 +1078,32 @@ const head=(o,v)=>`<header>${o.map(([k,n])=>`<button data-tab="${k}" aria-presse
 function drawPl(){const p=$('pl');
   if(pt.pl=='rul'){p.innerHTML=head([['rul','Simetria e réguas']],'rul')+`<div><h2>Simetria</h2>${seg('sym',[[0,'Livre'],[1,'Espelho'],[2,'4 lados'],[3,'Rotação'],[4,'Mandala']],sym.k)}<div class="pr" style="margin-top:6px"><span>Divisões</span><input type="range" id="sn" min="3" max="24" value="${sym.n}"><output>${sym.n}</output></div><h2>Régua</h2>${seg('rul',[['','Nenhuma'],['reta','Paralelas'],['radial','Radial'],['circ','Círculos']],rul.k)}<div class="pr" style="margin-top:6px"><span>Ângulo da reta</span><input type="range" id="ra" min="0" max="180" value="${rul.a}"><output>${rul.a}</output></div><label class="chk"><input type="checkbox" id="gr" ${grid?'checked':''}> Mostrar grade</label></div>`;return}
   p.innerHTML=head([['lib',tool=='smudge'?'Esfuminhos':'Pincéis'],['cfg','Personalizar']],pt.pl)+`<div id="plb"></div>`;pt.pl=='lib'?drawLib():drawCfg()}
-function drawLib(){if(tool=='smudge'){$('plb').innerHTML=`<p class="tipx">Misturam a tinta que já está na camada. Escolha um e passe por cima do desenho.</p><div id="lst"></div>`;return list()}const g=[...LIB.map(l=>l[0]),'Favoritos','Meus'];$('plb').innerHTML=`<input type="search" id="find" placeholder="Buscar entre ${BR.length} pincéis" aria-label="Buscar pincel" value="${esc(find)}"><div class="cats">${g.map(n=>`<button data-c="${n}" aria-pressed="${n==cat&&!find}">${n}</button>`).join('')}</div><div id="lst"></div>`;list()}
+function drawLib(){if(tool=='smudge'){$('plb').innerHTML=`<p class="tipx">Misturam a tinta que já está na camada. Escolha um e passe por cima do desenho.</p><div id="lst"></div>`;return list()}const g=[...LIB.map(l=>l[0]),'Favoritos','Meus'];$('plb').innerHTML=`<input type="search" id="find" placeholder="Buscar entre ${BR.length} ferramentas" aria-label="Buscar pincel" value="${esc(find)}"><div class="cats">${g.map(n=>`<button data-c="${n}" aria-pressed="${n==cat&&!find}">${n}</button>`).join('')}</div>${find||subsOf(cat).length<2?'':`<div class="cats subs"><button data-sb="" aria-pressed="${!sub}">Todos</button>${subsOf(cat).map(n=>`<button data-sb="${n}" aria-pressed="${n==sub}">${n}</button>`).join('')}</div>`}<div id="lst"></div>`;list()}
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function list(){const l=tool=='smudge'?SB:BR.filter(b=>find?nz(b.n+b.g).includes(nz(find)):cat=='Favoritos'?favs.has(b.n):b.g==cat),dark=getComputedStyle(document.body).color;const C=hex(dark.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>dark.startsWith('color')?v*255:v));
-  $('lst').innerHTML=l.map(b=>`<div class="br ${b==B()?'sel':''}"><button data-b="${esc(b.n)}"><canvas></canvas><span>${esc(b.n)}</span></button><button data-f="${esc(b.n)}" ${b.s?'hidden':''} class="${favs.has(b.n)?'on':''}" aria-label="Favoritar ${esc(b.n)}">${ic('star')}</button></div>`).join('')||(cat=='Meus'?'<p>Abra Personalizar, ajuste um pincel e toque em Salvar como novo.</p>':'<p>Nenhum pincel aqui. Toque na estrela para favoritar.</p>');
-  previews([...$('lst').querySelectorAll('canvas')].map((c,i)=>()=>l[i].s?smearPrev(c,l[i].p,108,40):preview(c,{...l[i].p,blend:'source-over',op:100},l[i]==B()?'#ffffff':C,108,40,18)))}
+let sub='';const ORD=new Map(Object.keys(INFO).map((n,i)=>[n,i])),subsOf=g=>[...new Set(BR.filter(b=>b.g==g).sort((a,b)=>(ORD.get(a.n)??999)-(ORD.get(b.n)??999)).map(b=>INFO[b.n]?.sub).filter(Boolean))];
+function list(){const by=(a,b)=>(ORD.get(a.n)??999)-(ORD.get(b.n)??999),sm=tool=='smudge',w=nz(find).split(/\s+/).filter(Boolean),l=(sm?SB.slice():BR.filter(b=>{if(!find)return cat=='Favoritos'?favs.has(b.n):b.g==cat&&(!sub||INFO[b.n]?.sub==sub);const t=nz(b.n+' '+b.g+' '+(INFO[b.n]?.sub||'')+' '+(INFO[b.n]?.tx||''));return w.every(q=>t.includes(q))}).sort(by)),dark=getComputedStyle(document.body).color;const C=hex(dark.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>dark.startsWith('color')?v*255:v));let h='';
+  $('lst').innerHTML=l.map(b=>{const I=INFO[b.n],hd=!sm&&!find&&!sub&&cat!='Favoritos'&&I?.sub&&I.sub!=h?`<h3 class="grh">${h=I.sub}</h3>`:'';return hd+`<div class="br ${b==B()?'sel':''}"><button data-b="${esc(b.n)}" ${I?.tx?`title="${esc(I.tx)}"`:''}><canvas></canvas><span>${esc(b.n)}${I?.art?'<canvas class="tl"></canvas>':''}</span></button><button data-f="${esc(b.n)}" ${b.s?'hidden':''} class="${favs.has(b.n)?'on':''}" aria-label="Favoritar ${esc(b.n)}">${ic('star')}</button></div>`}).join('')||(cat=='Meus'?'<p>Abra Personalizar, ajuste um pincel e toque em Salvar como novo.</p>':find?'<p>Nada com esse nome. Tente “aquarela”, “bico” ou “carvão”.</p>':'<p>Nenhum pincel aqui. Toque na estrela para favoritar.</p>');
+  lazy($('plb'),[...$('lst').querySelectorAll('.br')],(e,i)=>{const b=l[i],c=e.querySelector('canvas'),t=e.querySelector('.tl'),q=b==B()?'#ffffff':C;kept(b.n+q+JSON.stringify(b.p)+col2,c,c=>b.s?smearPrev(c,b.p,108,40):preview(c,{...b.p,blend:'source-over',op:100},q,108,40,18));if(t)kept('t'+b.n,t,c=>TL(c,INFO[b.n].art,112,17))})}
 function pickB(b){if(b.s){selB.smudge=b;if(tool!='smudge')setTool('smudge');store.set('atelie-esf',b.n);sync();if(!$('pl').hidden)drawPl();return}if(b.p.tip=='duas'||b.p.grad)say('Usa as duas cores do seletor. Troque com X ou no botão menor.');if(tool!='eraser'&&tool!='brush')setTool('brush');if(tool=='eraser')selB.eraser=b;else{selB.brush=b;store.set('atelie-ult',b.n)}sync();if(!$('pl').hidden&&pt.pl!='rul')drawPl()}
 const row=(k,n,a,b,P)=>`<div class="pr"><label for="p-${k}">${n}</label><input type="range" id="p-${k}" min="${a}" max="${b}" value="${P[k]}"><input type="number" id="n-${k}" min="${a}" max="${b}" value="${P[k]}" aria-label="${n}, valor"></div>`;
-function drawCfg(){if(tool=='smudge')return cfgS();const P=B().p,fx=!!P.fx,b=B();$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do traço"></canvas><div style="display:flex;align-items:center;margin-top:8px"><b style="flex:1">${esc(b.n)}</b></div><div class="row" style="margin-top:4px"><button data-k="reset">Restaurar</button>${b.g=='Meus'?'<button data-k="rm">Excluir</button>':''}</div>`+
+function drawCfg(){if(tool=='smudge')return cfgS();const P=B().p,fx=!!P.fx,b=B();$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do traço"></canvas><div style="display:flex;align-items:center;margin-top:8px"><b style="flex:1">${esc(b.n)}</b></div>${INFO[b.n]?.art?`<canvas class="tl big"></canvas><p class="tipx">${INFO[b.n].tx}</p>`:''}<div class="row" style="margin-top:4px"><button data-k="reset">Restaurar</button>${b.g=='Meus'?'<button data-k="rm">Excluir</button>':''}</div>`+
   PM.map(([g,l])=>{const q=l.filter(k=>!fx||FXK.has(k[0]));if(!q.length)return'';return`<h2>${g}</h2>`+(g=='Ponta'?`<div class="tips">${Object.entries(T).map(([k,t])=>`<button data-tip="${k}" title="${t[0]}" aria-label="Ponta ${t[0]}" aria-pressed="${k==P.tip}"><canvas width="48" height="48"></canvas></button>`).join('')}</div>`:'')+(g=='Textura'?`<div class="pr" style="grid-template-columns:104px 1fr"><label for="gt">Tipo</label><select id="gt">${Object.entries(GR).map(([k,n])=>`<option value="${k}" ${k==P.gtype?'selected':''}>${n}</option>`).join('')}</select></div>`:'')+q.map(k=>row(...k,P)).join('')+(g=='Reação ao papel'?`<div class="pr" style="grid-template-columns:104px 1fr"><label for="pm">Tipo de tinta</label><select id="pm"><option value="seco" ${P.pm=='seco'?'selected':''}>Seca: pega nos altos do papel</option><option value="molhado" ${P.pm=='molhado'?'selected':''}>Molhada: junta nos baixos</option></select></div>`:'')+(g=='Ponta'?`<label class="chk"><input type="checkbox" id="fol" ${P.follow?'checked':''}> Girar conforme a direção</label>`:'')}).join('')+
   `<h2>Mesclagem</h2><select id="bl" aria-label="Modo de mesclagem do pincel">${Object.entries(MODES).map(([k,n])=>`<option value="${k}" ${k==P.blend?'selected':''}>${n}</option>`).join('')}</select><h2>Guardar este ajuste</h2><input type="text" id="nn" maxlength="28" placeholder="Nome do pincel" aria-label="Nome do novo pincel"><div class="row"><button data-k="new" class="go">Salvar como novo</button></div>`;
-  previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));test()}
+  previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));const bt=$('plb').querySelector('.big');if(bt)TL(bt,INFO[b.n].art,278,42);test()}
 function cfgS(){const b=B(),P=b.p;$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do esfuminho"></canvas><div class="row" style="margin-top:8px;align-items:center"><b style="flex:1">${esc(b.n)}</b><button data-k="reset">Restaurar</button></div><h2>Modo</h2><select id="smo" aria-label="Modo do esfuminho">${Object.entries(SMO).map(([k,n])=>`<option value="${k}" ${k==P.mode?'selected':''}>${n}</option>`).join('')}</select>`+SPM.map(([g,l])=>`<h2>${g}</h2>`+(g=='Ponta'?`<div class="tips">${['redonda','lamina','quadrada','lingua','trincha','pente','cerdas','seca','pontos','giz','esponja','nuvem','aguada','batida','tufo','digital','anel','estrela'].map(k=>`<button data-tip="${k}" title="${T[k][0]}" aria-label="Ponta ${T[k][0]}" aria-pressed="${k==P.tip}"><canvas width="48" height="48"></canvas></button>`).join('')}</div>`:'')+l.map(k=>row(...k,P)).join('')+(g=='Ponta'?`<label class="chk"><input type="checkbox" id="fol" ${P.follow?'checked':''}> Girar conforme a direção</label>`:'')).join('');previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));test()}
 function test(){const c=$('test');if(tool=='smudge'){if(c&&!$('pl').hidden)smearPrev(c,B().p,278,84);return}warm();if(c&&!$('pl').hidden)preview(c,B().p,col=='#ffffff'?'#8d86a0':col,278,84,54,tex())}
 function warm(){const P=B().p;if(P.fx||tool=='eraser'||tool=='smudge')return;if(P.grain)grain(P.gtype);const c=mk(1,1).getContext('2d'),k=new Stroke({...P},col,[new DOMMatrix],c,c),j=[],lo=P.size*Math.max(P.min/100,.5)*(1-P.sp/100*.5)*(1-P.sj/100);for(const C of k.cols)for(let i=0;i<k.nv;i++)for(let r=16,z=0;!z;r*=2){z=r>=P.size||r>=512;if(z||r>=lo)j.push([C,r,i])}
   const n=++warm.n,go=()=>{if(n!=warm.n)return;if(st)return setTimeout(go,200);const t=performance.now();while(j.length&&performance.now()-t<6){const[C,r,i]=j.pop();tip(P.tip,C,P.hard,r,i)}if(j.length)setTimeout(go,12)};go()}warm.n=0;
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab)return d.tab=='x'?($('pl').hidden=true,tabs()):(pt.pl=d.tab,drawPl());
-  if(d.c){cat=d.c;find='';return drawLib()}
+  if(d.c){cat=d.c;find='';sub='';drawLib();$('plb').scrollTop=0;return}if(d.sb!=null){sub=d.sb;drawLib();return}
   if(d.f){favs.has(d.f)?favs.delete(d.f):favs.add(d.f);store.set('atelie-fav',[...favs]);b.classList.toggle('on');return}
   if(d.b){pickB(findB(d.b));return}
   if(d.tip){setP('tip',d.tip);document.querySelectorAll('[data-tip]').forEach(q=>q.setAttribute('aria-pressed',q==b));return}
   const g=b.parentElement.dataset.g;if(g){if(g=='sym')sym.k=+d.v;else rul.k=d.v;[...b.parentElement.children].forEach(q=>q.setAttribute('aria-pressed',q==b));return ask()}
   if(d.k=='reset'){const q=B();q.p=q.g?{...q.d}:Object.assign(q.p,q.d);if(q.g)keepB(q);sync();drawCfg();say('Ajustes originais restaurados.')}
   if(d.k=='rm'){const q=B();BR.splice(BR.indexOf(q),1);mine=mine.filter(m=>m.n!=q.n);delete saved[q.n];store.set('atelie-meus',mine);store.set('atelie-pinceis',saved);if(tool=='eraser')selB.eraser=findB('Caneta técnica');if(selB.brush==q)selB.brush=BR[0];pt.pl='lib';sync();drawPl()}
-  if(d.k=='new'){let n=$('nn').value.trim()||B().n+' meu',i=2,o=n;while(findB(n))n=o+' '+i++;const q={n,g:'Meus',d:{...B().p},p:{...B().p}};BR.push(q);mine.push({n,d:q.d});store.set('atelie-meus',mine);cat='Meus';find='';pt.pl='lib';pickB(q);say('Pincel salvo em Meus.')}};
+  if(d.k=='new'){let n=$('nn').value.trim()||B().n+' meu',i=2,o=n;while(findB(n))n=o+' '+i++;const q={n,g:'Meus',d:{...B().p},p:{...B().p}};BR.push(q);mine.push({n,d:q.d});store.set('atelie-meus',mine);cat='Meus';find='';sub='';pt.pl='lib';pickB(q);say('Pincel salvo em Meus.')}};
 $('pl').addEventListener('input',e=>{const t=e.target,k=t.id;if(k=='find'){find=t.value;list()}else if(k.startsWith('p-'))setP(k.slice(2),+t.value,'p');else if(k=='sn'||k=='ra'){k=='sn'?sym.n=+t.value:rul.a=+t.value;t.nextElementSibling.textContent=t.value;ask()}else if(k=='gr'){grid=t.checked;ask()}});
 $('pl').addEventListener('change',e=>{const t=e.target,k=t.id;if(k.startsWith('n-'))setP(k.slice(2),cl(+t.value||0,+t.min,+t.max));else if(k=='gt')setP('gtype',t.value);else if(k=='pm')setP('pm',t.value);else if(k=='smo')setP('mode',t.value);else if(k=='bl')setP('blend',t.value);else if(k=='fol')setP('follow',+t.checked)});
 $('bb').onclick=()=>{if(tool!='brush'&&tool!='eraser'&&tool!='smudge')setTool('brush');panel('pl','lib')};
