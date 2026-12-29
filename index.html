@@ -866,7 +866,7 @@ class Smear{
     else{if(P.blur)this.soft(k,P.blur/100*3);else{k.globalCompositeOperation='copy';k.drawImage(this.raw,0,0)}this.mask(g,X,Y);this.put(X,Y,al,over);this.ac=(this.ac||0)+Math.max(.012,P.rate/100);if(this.ac>=.4){this.grab(x,y,Math.min(1,this.ac));this.ac=0}}}
   start(q){this.at=q;this.grab(q.x,q.y,1);if(this.P.mode!='arrasta'){this.step(q.x,q.y,0)}}
   move(b){(this.Q??=[]).push(b)}
-  run(ms){const Q=this.Q||[],e=performance.now()+ms;while(Q.length){const b=Q[0],a=this.at,d=Math.hypot(b.x-a.x,b.y-a.y),g=Math.max(1,this.P.space/100*this.S),dir=Math.atan2(b.y-a.y,b.x-a.x);
+  run(ms){const Q=this.Q||[],e=performance.now()+ms;while(Q.length){const b=Q[0],a=this.at,d=Math.hypot(b.x-a.x,b.y-a.y),g=Math.max(1,this.P.space/100*this.S)*(ms>1e8?1:ms>50?1.8:1+Math.min(1.4,Q.length/14)),dir=Math.atan2(b.y-a.y,b.x-a.x);
       while(this.next<=d){const t=d?this.next/d:0,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};if(d){this.step(p.x,p.y,dir);this.o.on?.(p)}if(performance.now()>e){this.at=p;this.next=g;return true}this.next+=g}this.next-=d;this.at=b;Q.shift()}return false}
 }
 // amostra: três tintas lado a lado e o esfuminho passando por cima
@@ -999,7 +999,7 @@ function move(e){if(st.lasso){const p=toDoc(e),a=st.a,q=st.lasso=new Path2D;if(s
 function finishStroke(){if(!st)return;
   if(st.lasso){sel=st.moved?st.lasso:null;st=null;opts();return ask()}
   if(st.tm){st=null;return}
-  const l=cur();if(st.smudge){st.sm.run(70);const b=bbox(),pre=st.pre;st=null;px(l,b,null,pre);return}
+  const l=cur();if(st.smudge){st.sm.run(55);const b=bbox(),pre=st.pre;st=null;px(l,b,null,pre);return}
   if(!st.shape){if(st.raw){const g=snap(st.raw,st.a,0),s0=st.P.stab;st.P.stab=60;for(let i=0;i<14&&Math.hypot(g.x-st.s.x,g.y-st.s.y)>1;i++)curve(rul.k?g:st.raw);st.P.stab=0;curve(rul.k?g:st.raw);st.P.stab=s0;const z={...st.last,v:st.v};if(Math.hypot(z.x-st.mid.x,z.y-st.mid.y)>.2){grow(z);st.k.add(z)}}st.k.end(()=>wipe(bbox()));if(st.k.full&&st.k.tot==null)st.k.draw()}
   else{wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)})}
   const b=bbox();soft=!b||soft===1?1:soft?{x:Math.min(b.x,soft.x),y:Math.min(b.y,soft.y),X:Math.max(b.X,soft.X),Y:Math.max(b.Y,soft.Y)}:b;commit(l,b);refine()}
