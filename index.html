@@ -375,9 +375,9 @@ let saveT;const keepB=b=>{const d={};for(const k in b.p)if(b.p[k]!==b.d[k])d[k]=
 class Stroke{
   constructor(P,C,ms,c,e){Object.assign(this,{P,C,ms,c,e,S:P.size,pts:[],len:0,seed:Math.random()*1e9|0,fx:P.fx&&FX[P.fx]});
     this.vec=!this.fx&&P.tip=='redonda'&&P.hard>=95&&P.flow>=95&&P.round>=98&&!P.scat&&!P.sj&&!P.fj&&P.count<2&&!P.cj&&!P.lj&&!P.po&&!P.edge&&!P.vf&&!P.dry&&!P.grad;this.full=this.vec||this.fx?.[1];
-    this.pad=this.S*(1+P.scat/50+(this.fx?2:0))+8;this.reset()}
+    this.pad=this.fx?this.S*(3+P.scat/50)+8:this.vec?this.S*.5+6:this.S*(.75+P.scat/100)+6;this.reset()}
   reset(){this.r=rngOf(this.seed);this.next=0;this.i=0;this.dr=null;this.fs=this.ms.map(()=>({}));this.fr=this.ms.map(()=>rngOf(this.seed));
-    const{cj,lj,grad}=this.P,n=cj||lj?8:1;this.nv=Math.min(VAR[this.P.tip]||1,n>1?2:9);const q=rngOf(this.seed+1);this.cols=Array.from({length:n},()=>n>1?vary(this.C,(q()-.5)*cj/100,(q()*2-1)*lj/100):this.C);if(grad){const a=rgb(this.C),b=rgb(two());this.gc=Array.from({length:24},(_,i)=>hex(a.map((v,k)=>v+(b[k]-v)*(i/23))))}}
+    const{cj,lj,grad}=this.P,n=cj||lj?8:1;this.nv=Math.min(VAR[this.P.tip]||1,n>1?2:9);const q=rngOf(7);this.cols=Array.from({length:n},()=>n>1?vary(this.C,(q()-.5)*cj/100,(q()*2-1)*lj/100):this.C);if(grad){const a=rgb(this.C),b=rgb(two());this.gc=Array.from({length:24},(_,i)=>hex(a.map((v,k)=>v+(b[k]-v)*(i/23))))}}
   sz(q){const P=this.P,m=P.min/100;let k=1;if(P.tin)k=q.l/(P.tin*.2*this.S);if(this.tot!=null&&P.tout)k=Math.min(k,(this.tot-q.l)/(P.tout*.2*this.S));
     k=m+(1-m)*Math.sin(cl(k,0,1)*PI/2);return Math.max(.4,this.S*k*(1-P.pr/100*(1-q.p))*(1-P.sp/100*.92*q.v)*(P.dirw?1-P.dirw/100*.9*(1-(q.w??0)):1))}
   add(q){const a=this.pts.at(-1);this.len+=a?Math.hypot(q.x-a.x,q.y-a.y):0;q.l=this.len;const dn=a&&this.P.dirw?cl((q.y-a.y)/(Math.hypot(q.x-a.x,q.y-a.y)||1)*1.25,0,1):0;q.w=a?(a.w??0)+(dn-(a.w??0))*.16:dn;this.pts.push(q);if(this.vec)this.inc(a||q,q);else if(!this.full)this.seg(a||q,q)}
@@ -389,13 +389,20 @@ class Stroke{
         const z=s*(1-P.sj/100*r()),g=P.angle*PI/180+(P.follow?dir:0)+(r()-.5)*TAU*P.aj/100,al=P.flow/100*(1-P.fj/100*r())*(1-P.po/100*(1-q.p))*(1-P.vf/100*.85*q.v)*(P.dry?Math.max(.02,1-q.l/(this.S*(3+(100-P.dry)*.32)))**(P.space<4?3.2:1):1),C=P.grad?this.gc[Math.round(23*(.5-.5*Math.cos(q.l/(this.S*(3+(100-P.grad)*.35)))))]:this.cols[r()*this.cols.length|0];this.stamp(x,y,z,g,al,C)}
       this.next+=Math.max(.6,P.space/100*s)}}
   turn(d,step){if(this.dr==null)return this.dr=d;let k=(d-this.dr)%TAU;if(k>PI)k-=TAU;if(k<-PI)k+=TAU;return this.dr+=k*Math.min(1,step/(this.S*.4))}
-  stamp(x,y,z,g,al,C){const P=this.P,t=tip(P.tip,C,P.hard,z,this.nv>1?this.r()*this.nv|0:0);for(const m of this.ms){const c=this.c;c.setTransform(m);c.translate(x,y);c.rotate(g);c.scale(z,z*P.round/100);c.globalAlpha=al;c.drawImage(t,-.5,-.5,1,1);
-      if(P.edge&&this.e){const e=this.e;e.setTransform(m);e.translate(x,y);e.rotate(g);const k=Math.max(.2,z-Math.max(3,z*.13));e.scale(k,k*P.round/100);e.globalAlpha=Math.min(1,al*1.4);e.drawImage(t,-.5,-.5,1,1)}}this.c.globalAlpha=1}
+  stamp(x,y,z,g,al,C){const P=this.P,vi=this.nv>1?this.r()*this.nv|0:0,bx=this.box;if(bx){const e=z*.75+2;if(x+e<bx.x||y+e<bx.y||x-e>bx.X||y-e>bx.Y)return}
+    let rr=16;while(rr<z&&rr<512)rr*=2;const k=vi*1000+rr;let t;if(k===this.lk&&C===this.lC)t=this.lT;else{t=this.lT=tip(P.tip,C,P.hard,z,vi);this.lk=k;this.lC=C}
+    const co=Math.cos(g),si=Math.sin(g),h=P.round/100,put=(c,m,k)=>{const A=co*k,B=si*k,D=-si*k*h,F=co*k*h;m.isIdentity?c.setTransform(A,B,D,F,x,y):c.setTransform(m.a*A+m.c*B,m.b*A+m.d*B,m.a*D+m.c*F,m.b*D+m.d*F,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f);c.drawImage(t,-.5,-.5,1,1)};
+    for(const m of this.ms){this.c.globalAlpha=al;put(this.c,m,z);if(P.edge&&this.e){this.e.globalAlpha=Math.min(1,al*1.4);put(this.e,m,Math.max(.2,z-Math.max(3,z*.13)))}}this.c.globalAlpha=1}
   draw(){ // só para pincéis que redesenham o caminho
     const c=this.c,p=this.pts;if(!p.length)return;for(const m of this.ms){c.setTransform(m);
       if(!this.vec){this.fx[2](c,p.length>1?p:[p[0],{...p[0],x:p[0].x+.1}],this.S,this.C);continue}
       c.fillStyle=this.C;c.beginPath();let a=null,w=0;for(const q of p){const r=this.sz(q)/2;if(a){const d=Math.hypot(q.x-a.x,q.y-a.y);if(d<.01)continue;const nx=-(q.y-a.y)/d,ny=(q.x-a.x)/d;c.moveTo(a.x+nx*w,a.y+ny*w);c.lineTo(q.x+nx*r,q.y+ny*r);c.lineTo(q.x-nx*r,q.y-ny*r);c.lineTo(a.x-nx*w,a.y-ny*w);c.closePath()}c.moveTo(q.x+r,q.y);c.arc(q.x,q.y,r,0,TAU,true);a=q;w=r}c.fill()}}
-  end(clear){if(!this.full&&!this.fx&&this.P.follow&&this.len<1){this.tap=1;this.seg(this.pts[0],this.pts[0]);return}if(this.full){this.tot=this.len;clear();this.draw()}else if(!this.fx&&this.P.tout&&this.len>1){this.tot=this.len;clear();this.reset();this.pts.forEach((q,i)=>this.seg(this.pts[i-1]||q,q))}}
+  end(clear){if(!this.full&&!this.fx&&this.P.follow&&this.len<1){this.tap=1;this.seg(this.pts[0],this.pts[0]);return}if(this.full){this.tot=this.len;clear();this.draw()}else if(!this.fx&&this.P.tout&&this.len>1){const L=this.len,P=this.P,from=L-P.tout*.2*this.S-this.S*.5-4,redo=()=>{this.reset();this.pts.forEach((q,i)=>this.seg(this.pts[i-1]||q,q))};this.tot=L;
+      if(this.ms.length>1||P.follow||from<=0||L<this.S*2){clear();redo();return}
+      let b=null;const k=this.S*(.75+P.scat/100)+4;this.pts.forEach((q,i)=>{const n=this.pts[i+1];if((n?n.l:q.l)<from)return;b=b?{x:Math.min(b.x,q.x-k),y:Math.min(b.y,q.y-k),X:Math.max(b.X,q.x+k),Y:Math.max(b.Y,q.y+k)}:{x:q.x-k,y:q.y-k,X:q.x+k,Y:q.y+k}});
+      for(const n of['x','y'])b[n]=Math.floor(b[n]);for(const n of['X','Y'])b[n]=Math.ceil(b[n]);
+      const cs=P.edge&&this.e?[this.c,this.e]:[this.c];for(const c of cs){c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(b.x,b.y,b.X-b.x,b.Y-b.y);c.clip();c.clearRect(b.x,b.y,b.X-b.x,b.Y-b.y)}
+      this.box=b;redo();this.box=null;for(const c of cs)c.restore()}}
 }
 // aplica textura e borda molhada sobre o traço pronto
 function finish(u,M,P,src,edge,w,h,cp,pt){u.save();u.setTransform(1,0,0,1,0,0);if(cp)u.clip(cp);u.globalCompositeOperation='source-over';u.globalAlpha=1;u.clearRect(0,0,u.canvas.width,u.canvas.height);u.setTransform(M);u.drawImage(src,0,0);
@@ -404,7 +411,7 @@ function finish(u,M,P,src,edge,w,h,cp,pt){u.save();u.setTransform(1,0,0,1,0,0);i
   if(P.pap&&pt){u.globalCompositeOperation='destination-out';u.globalAlpha=P.pap/100;u.drawImage(pt.m[P.pm=='molhado'?'molhado':'seco'],0,0)}
   if(P.rel&&pt){u.globalCompositeOperation='source-atop';u.globalAlpha=P.rel/100;u.drawImage(pt.m.rel,0,0)}
   u.restore()}
-let pvN=0;async function previews(l){const n=++pvN;let t=performance.now();for(const f of l){if(performance.now()-t>9){await tick();if(st)await new Promise(a=>setTimeout(a,120));if(n!=pvN)return;t=performance.now()}f()}}
+let pvN=0;async function previews(l){const n=++pvN;let t=performance.now();for(const f of l){if(performance.now()-t>9){await tick();while(st&&n==pvN)await new Promise(a=>setTimeout(a,150));if(n!=pvN||$('pl').hidden&&$('pr').hidden)return;t=performance.now()}f()}}
 function preview(...a){two.p=1;try{preview_(...a)}finally{two.p=0}}
 function preview_(cv,P,C,w,h,max,pt){const d=2;cv.width=w*d;cv.height=h*d;const a=mk(w*d,h*d),b=mk(w*d,h*d),M=new DOMMatrix([d,0,0,d,0,0]),I0=new DOMMatrix();
   const sz=Math.min(P.size,P.fx&&['Galáxia','Fogo','Raio','Teia','Pelos','Escorrido'].includes(P.fx)?h*.55:max)*d,s=new Stroke({...P,size:Math.max(sz,3)},C,[I0],a.getContext('2d'),b.getContext('2d')),n=64,m=Math.min(w*.2,max*.7+6);
@@ -537,8 +544,8 @@ const restore=s=>{const d=s.W!=W||s.H!=H;layers=s.l.map(l=>({...l}));act=s.act;p
 function struct(fn,before){const a=before||state();fn?.();const b=state();push({u:()=>restore(a),r:()=>restore(b)})}
 function undo(){if(st)return;if(tf)return endTf(false);const e=past.pop();if(!e)return;e.u();future.push(e);changed(e.c,e.b)}
 function redo(){if(st||tf)return;const e=future.pop();if(!e)return;e.r();past.push(e);changed(e.c,e.b)}
-const late=new Set();let lt;function thumbs(){late.forEach(c=>{const i=layers.findIndex(l=>l.c==c),q=document.querySelector(`.la[data-i="${i}"] canvas`);if(q)thumbTo(q,c)});late.clear()}
-function changed(c,b){$('undo').disabled=!past.length&&!tf;$('redo').disabled=!future.length;if(c){late.add(c);clearTimeout(lt);lt=setTimeout(thumbs,220)}else drawLayers();if(b){hit(b,2);hit({x:b.X,y:b.Y},2);askS()}else ask();clearTimeout(kt);kt=setTimeout(persist,CELL?3500:1800)}
+const late=new Set();let lt;function thumbs(){if(st){clearTimeout(lt);lt=setTimeout(thumbs,400);return}late.forEach(c=>{const i=layers.findIndex(l=>l.c==c),q=document.querySelector(`.la[data-i="${i}"] canvas`);if(q)thumbTo(q,c)});late.clear()}
+function changed(c,b){$('undo').disabled=!past.length&&!tf;$('redo').disabled=!future.length;if(c){late.add(c);clearTimeout(lt);lt=setTimeout(thumbs,CELL?600:260)}else drawLayers();if(b){hit(b,2);hit({x:b.X,y:b.Y},2);askS()}else ask();clearTimeout(kt);kt=setTimeout(persist,CELL?3500:1800)}
 addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(kt);persist()}});
 /* salvar neste navegador */
 let kt,dbp,ready=false;const db=()=>dbp??=new Promise((a,b)=>{const r=indexedDB.open('atelie',2);r.onupgradeneeded=()=>{const o=r.result.objectStoreNames;if(!o.contains('d'))r.result.createObjectStore('d');if(!o.contains('arts'))r.result.createObjectStore('arts',{keyPath:'id'})};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();a(r.result)};r.onerror=b});
@@ -565,10 +572,10 @@ let solo=0;function compose(c,M,t,u,pap,tx,cp){c.save();if(cp){c.setTransform(1,
   let base=null;for(const l of layers){if(!l.clip||!base)base=l;if(solo?l.id!=solo:!l.vis||(l.clip&&(!base||!base.vis)))continue;const live=l==cur()&&(st||tf||prev);
     c.globalAlpha=l.op/100;c.globalCompositeOperation=l.bl;
     if(!live&&!l.clip){c.setTransform(M);c.drawImage(l.c,0,0);continue}
-    t.save();t.setTransform(1,0,0,1,0,0);if(cp)t.clip(cp);t.clearRect(0,0,t.canvas.width,t.canvas.height);t.imageSmoothingEnabled=c.imageSmoothingEnabled;t.imageSmoothingQuality='medium';content(t,M,u,l,cp);if(l.clip&&base!=l){t.setTransform(M);t.globalCompositeOperation='destination-in';t.drawImage(base.c,0,0)}t.restore();
+    t.save();t.setTransform(1,0,0,1,0,0);if(cp)t.clip(cp);t.clearRect(0,0,t.canvas.width,t.canvas.height);t.imageSmoothingEnabled=c.imageSmoothingEnabled;t.imageSmoothingQuality=c.imageSmoothingQuality;content(t,M,u,l,cp);if(l.clip&&base!=l){t.setTransform(M);t.globalCompositeOperation='destination-in';t.drawImage(base.c,0,0)}t.restore();
     c.setTransform(1,0,0,1,0,0);c.drawImage(t.canvas,0,0)}
   if(tx&&ptx.r){c.setTransform(M);c.globalAlpha=ptx.r/100;c.globalCompositeOperation='multiply';c.beginPath();c.drawImage(tx.s,0,0)}c.restore()}
-const flat=p=>{const z=solo;solo=0;const c=mk(W,H);compose(c.getContext('2d'),new DOMMatrix(),mk(W,H).getContext('2d'),UX,p,1);solo=z;return c};
+const flat=p=>{const z=solo;solo=0;const c=mk(W,H);c.getContext('2d').imageSmoothingQuality='medium';compose(c.getContext('2d'),new DOMMatrix(),mk(W,H).getContext('2d'),UX,p,1);solo=z;return c};
 let dpr=1,chk,maxD=store.get('atelie-dpr',2),lag=0,lastF=0;
 function resize(){dpr=Math.min(2,maxD,devicePixelRatio||1);const r=view.getBoundingClientRect();for(const c of[view,VT.canvas,VU.canvas]){c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr))}ask()}
 let whole=true,dr=null;const ask=()=>{whole=true;raf||=requestAnimationFrame(render)},askS=()=>{raf||=requestAnimationFrame(render)};
@@ -576,12 +583,14 @@ const hit=(q,k)=>{const x=q.x-k,y=q.y-k,X=q.x+k,Y=q.y+k;dr=dr?{x:Math.min(dr.x,x
 function region(M,ms){const p=new Path2D;for(const m of ms){const T=M.multiply(m),q=[[dr.x,dr.y],[dr.X,dr.y],[dr.X,dr.Y],[dr.x,dr.Y]].map(([x,y])=>T.transformPoint({x,y})),x=q.map(a=>a.x),y=q.map(a=>a.y),a=Math.floor(Math.min(...x))-2,b=Math.floor(Math.min(...y))-2;p.rect(a,b,Math.ceil(Math.max(...x))+2-a,Math.ceil(Math.max(...y))+2-b)}return p}
 // ponta viva: liga o traço já calculado ao ponteiro, para não parecer que a tinta fica para trás
 function liveTip(M){const k=st?.k;if(!k?.vec||st.er||st.P.op<100||st.P.blend!='source-over'||act!=layers.length-1||!st.raw)return null;const z=[st.mid,st.last,st.tg||st.raw];if(st.pred&&!rul.k)z.push(st.pred);return{z,w:k.sz({...st.last,l:k.len,v:st.v})}}
+let soft=null,sft;const refine=()=>{clearTimeout(sft);sft=setTimeout(()=>{if(st)return refine();const b=soft;soft=null;if(!b)return;if(b===1)return ask();hit(b,2);hit({x:b.X,y:b.Y},2);askS()},90)};
+const LOC=new Set(['Neon','Neon duplo','Faixas arco-íris','Tubo 3D','Contorno','Contorno branco','Bengala doce','Fita','Tracejado','Pontilhado']);
 function render(){raf=0;const t0=performance.now();if(st?.k?.add){const d=t0-lastF;if(d>31&&d<180)lag++;else if(lag)lag-=.5}lastF=t0;const M=new DOMMatrix().scale(dpr).multiply(VM());
   if(st?.k?.add&&st.tg&&performance.now()-st.t>22&&Math.hypot(st.tg.x-st.s.x,st.tg.y-st.s.y)*vw.z>.7){curve(st.tg);askS()}
-  if(st?.k&&st.dirty){st.dirty=0;if(st.shape){wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)});whole=true}else if(st.k.full&&!st.k.vec){wipe();st.k.draw();const b=st.b0;hit(b,st.k.pad);hit({x:b.X,y:b.Y},st.k.pad)}}
+  if(st?.k&&st.dirty){st.dirty=0;if(st.shape){wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)});whole=true}else if(st.k.full&&!st.k.vec&&LOC.has(st.P.fx)&&st.ms.length==1&&st.k.pts.length>1){const p=st.k.pts,k=st.k.pad,b={x:1e9,y:1e9,X:-1e9,Y:-1e9};for(let i=Math.max(0,(st.fr||0)-8);i<p.length;i++){const q=p[i];b.x=Math.min(b.x,q.x);b.y=Math.min(b.y,q.y);b.X=Math.max(b.X,q.x);b.Y=Math.max(b.Y,q.y)}st.fr=p.length;const x=Math.floor(b.x-k),y=Math.floor(b.y-k),w=Math.ceil(b.X+k)-x,h=Math.ceil(b.Y+k)-y;LX.save();LX.setTransform(1,0,0,1,0,0);LX.beginPath();LX.rect(x,y,w,h);LX.clip();LX.clearRect(x,y,w,h);st.k.draw();LX.restore();hit({x,y},0);hit({x:x+w,y:y+h},0)}else if(st.k.full&&!st.k.vec){wipe();st.k.draw();const b=st.b0;hit(b,st.k.pad);hit({x:b.X,y:b.Y},st.k.pad)}}
   const tp=liveTip(M);if(st?.tb)st.tb.forEach(q=>hit(q,st.tw));if(tp){st.tb=tp.z;st.tw=tp.w+4;tp.z.forEach(q=>hit(q,st.tw))}else if(st)st.tb=null;
   if(!whole&&!dr)return;const cp=whole?null:region(M,st?.ms?.[0]?.a!=null?st.ms:[new DOMMatrix()]);whole=false;dr=null;
-  V.save();V.setTransform(1,0,0,1,0,0);if(cp)V.clip(cp);V.clearRect(0,0,view.width,view.height);V.imageSmoothingEnabled=vw.z*dpr<4;V.imageSmoothingQuality='medium';
+  V.save();V.setTransform(1,0,0,1,0,0);if(cp)V.clip(cp);V.clearRect(0,0,view.width,view.height);V.imageSmoothingEnabled=vw.z*dpr<4;V.imageSmoothingQuality=(st?.k||st?.smudge||soft)&&vw.z*dpr>=.4?'low':'medium';
   V.setTransform(M);for(const k of[7,3.5,1]){const e=k/vw.z;V.fillStyle='#4a241322';V.fillRect(-e,-e*.6,W+e*2,H+e*2.2)}V.fillStyle='#fff';V.fillRect(0,0,W,H);
   if(!paper){if(!chk){const c=mk(32,32),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,32,32);x.fillStyle='#d9d6df';x.fillRect(0,0,16,16);x.fillRect(16,16,16,16);chk=V.createPattern(c,'repeat')}V.fillStyle=chk;V.fillRect(0,0,W,H)}
   compose(V,M,VT,VU,paper,1,cp);
@@ -646,7 +655,7 @@ function finishStroke(){if(!st)return;
   const l=cur();if(st.smudge){const b=bbox(),pre=st.pre;st=null;px(l,b,null,pre);return}
   if(!st.shape){if(st.raw){const g=snap(st.raw,st.a,0),s0=st.P.stab;st.P.stab=60;for(let i=0;i<14&&Math.hypot(g.x-st.s.x,g.y-st.s.y)>1;i++)curve(rul.k?g:st.raw);st.P.stab=0;curve(rul.k?g:st.raw);st.P.stab=s0;const z={...st.last,v:st.v};if(Math.hypot(z.x-st.mid.x,z.y-st.mid.y)>.2){grow(z);st.k.add(z)}}st.k.end(()=>wipe(bbox()));if(st.k.full&&st.k.tot==null)st.k.draw()}
   else{wipe();st.ms.forEach(m=>{LX.setTransform(m);shape(LX,st.a,st.b)})}
-  commit(l,bbox())}
+  const b=bbox();soft=!b||soft===1?1:soft?{x:Math.min(b.x,soft.x),y:Math.min(b.y,soft.y),X:Math.max(b.X,soft.X),Y:Math.max(b.Y,soft.Y)}:b;commit(l,b);refine()}
 function commit(l,b){px(l,b,()=>{const x=X(l);x.save();let cp=null;if(b){cp=new Path2D;cp.rect(Math.floor(b.x)-1,Math.floor(b.y)-1,Math.ceil(b.X-b.x)+3,Math.ceil(b.Y-b.y)+3)}applyStroke(x,new DOMMatrix(),UX,l,cp);x.restore();wipe(b);st=null})}
 const cancel=()=>{if(!st)return;if(st.smudge){const x=X(cur());x.clearRect(0,0,W,H);x.drawImage(st.pre,0,0)}wipe();st=null;ask()};
 function pickAt(p){if(p.x<0||p.y<0||p.x>=W||p.y>=H)return;const c=mk(1,1),x=c.getContext('2d');compose(x,new DOMMatrix().translate(-Math.floor(p.x),-Math.floor(p.y)),mk(1,1).getContext('2d'),mk(1,1).getContext('2d'),paper);const d=x.getImageData(0,0,1,1).data;if(d[3])setCol(hex([d[0],d[1],d[2]]));if(back){const t=back;back=null;setTool(t)}}
@@ -735,7 +744,8 @@ function drawCfg(){if(tool=='smudge')return cfgS();const P=B().p,fx=!!P.fx,b=B()
   previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));test()}
 function cfgS(){const b=B(),P=b.p;$('plb').innerHTML=`<canvas id="test" aria-label="Prévia do esfuminho"></canvas><div class="row" style="margin-top:8px;align-items:center"><b style="flex:1">${esc(b.n)}</b><button data-k="reset">Restaurar</button></div><h2>Modo</h2><select id="smo" aria-label="Modo do esfuminho">${Object.entries(SMO).map(([k,n])=>`<option value="${k}" ${k==P.mode?'selected':''}>${n}</option>`).join('')}</select>`+SPM.map(([g,l])=>`<h2>${g}</h2>`+(g=='Ponta'?`<div class="tips">${['redonda','lamina','quadrada','lingua','trincha','pente','cerdas','seca','pontos','giz','esponja','nuvem','aguada','batida','tufo','digital','anel','estrela'].map(k=>`<button data-tip="${k}" title="${T[k][0]}" aria-label="Ponta ${T[k][0]}" aria-pressed="${k==P.tip}"><canvas width="48" height="48"></canvas></button>`).join('')}</div>`:'')+l.map(k=>row(...k,P)).join('')+(g=='Ponta'?`<label class="chk"><input type="checkbox" id="fol" ${P.follow?'checked':''}> Girar conforme a direção</label>`:'')).join('');previews([...$('plb').querySelectorAll('[data-tip]')].map(e=>()=>e.firstChild.getContext('2d').drawImage(tip(e.dataset.tip,'#4a2413',P.hard,48),0,0,48,48)));test()}
 function test(){const c=$('test');if(tool=='smudge'){if(c&&!$('pl').hidden)smearPrev(c,B().p,278,84);return}warm();if(c&&!$('pl').hidden)preview(c,B().p,col=='#ffffff'?'#8d86a0':col,278,84,54,tex())}
-function warm(){const P=B().p;if(P.fx||tool=='eraser'||tool=='smudge')return;const n=P.cj||P.lj?0:VAR[P.tip]||1;for(let i=0;i<n;i++)tip(P.tip,col,P.hard,P.size,i);if(P.grain)grain(P.gtype);}
+function warm(){const P=B().p;if(P.fx||tool=='eraser'||tool=='smudge')return;if(P.grain)grain(P.gtype);const c=mk(1,1).getContext('2d'),k=new Stroke({...P},col,[new DOMMatrix],c,c),j=[],lo=P.size*Math.max(P.min/100,.5)*(1-P.sp/100*.5)*(1-P.sj/100);for(const C of k.cols)for(let i=0;i<k.nv;i++)for(let r=16,z=0;!z;r*=2){z=r>=P.size||r>=512;if(z||r>=lo)j.push([C,r,i])}
+  const n=++warm.n,go=()=>{if(n!=warm.n)return;if(st)return setTimeout(go,200);const t=performance.now();while(j.length&&performance.now()-t<6){const[C,r,i]=j.pop();tip(P.tip,C,P.hard,r,i)}if(j.length)setTimeout(go,12)};go()}warm.n=0;
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab)return d.tab=='x'?($('pl').hidden=true,tabs()):(pt.pl=d.tab,drawPl());
   if(d.c){cat=d.c;find='';return drawLib()}
